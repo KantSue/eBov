@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
                     rtrim((string) config('ebov.crypto.url'), '/'),
                     (int) config('ebov.crypto.timeout'),
                     config('ebov.crypto.jeton'),
+                    (int) config('ebov.crypto.taille_rsa'),
                 );
             }
 
