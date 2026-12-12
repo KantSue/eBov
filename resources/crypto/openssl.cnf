@@ -1,0 +1,17 @@
+#
+# Configuration openssl minimale embarquee avec le projet.
+#
+# L'extension openssl de PHP refuse de generer une cle si elle ne trouve pas
+# de fichier de configuration. Les installations Windows n'en fournissent
+# pas, ce qui fait echouer la generation des paires RSA. Ce fichier comble ce
+# manque et rend le pilote local utilisable sur n'importe quel poste.
+#
+
+[ req ]
+default_bits        = 2048
+default_md          = sha256
+distinguished_name  = req_distinguished_name
+prompt              = no
+
+[ req_distinguished_name ]
+CN = eBov
