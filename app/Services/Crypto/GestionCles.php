@@ -117,6 +117,19 @@ class GestionCles
     }
 
     /**
+     * Cle de la plateforme elle-meme, derivee de APP_KEY.
+     *
+     * Elle ne sert qu'a chainer les lignes de journal qui n'appartiennent a
+     * aucune exploitation : connexion d'un super-admin, action sur la
+     * plateforme. Sans elle, ces lignes seraient les seules a echapper au
+     * chainage, et donc les seules effacables sans laisser de trace.
+     */
+    public function cleSysteme(): string
+    {
+        return base64_encode(hash_hmac('sha256', 'journal-systeme', (string) config('app.key'), true));
+    }
+
+    /**
      * Oublie les cles gardees en memoire. Appele entre deux tests et a la
      * fin d'un job de file d'attente, ou le processus survit a la tache.
      */

@@ -32,8 +32,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait ChaineHmac
 {
-    use ResoudExploitation;
-
     protected static function bootChaineHmac(): void
     {
         static::creating(function (Model $modele): void {
@@ -64,10 +62,31 @@ trait ChaineHmac
         $message = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
             .'|'.($precedente ?? 'origine');
 
-        return app(Chiffrement::class)->empreinte(
-            $message,
-            app(GestionCles::class)->cleAes($this->cleExploitationId()),
-        );
+        return app(Chiffrement::class)->empreinte($message, $this->cleChainage());
+    }
+
+    /**
+     * Cle qui scelle la chaine : celle de l'exploitation, ou celle de la
+     * plateforme pour les rares lignes qui n'appartiennent a aucune
+     * exploitation, comme la connexion d'un super-admin.
+     */
+    protected function cleChainage(): string
+    {
+        $id = $this->identifiantChaine();
+
+        return $id === null
+            ? app(GestionCles::class)->cleSysteme()
+            : app(GestionCles::class)->cleAes($id);
+    }
+
+    /**
+     * Exploitation de la chaine, ou null pour la chaine de la plateforme.
+     */
+    protected function identifiantChaine(): ?int
+    {
+        $id = $this->getAttributes()['exploitation_id'] ?? null;
+
+        return $id === null ? null : (int) $id;
     }
 
     /**
@@ -93,8 +112,13 @@ trait ChaineHmac
      */
     protected function empreintePrecedente(): ?string
     {
+        $id = $this->identifiantChaine();
+
         $derniere = static::withoutGlobalScopes()
-            ->where('exploitation_id', $this->cleExploitationId())
+            ->when($id === null,
+                fn ($query) => $query->whereNull('exploitation_id'),
+                fn ($query) => $query->where('exploitation_id', $id),
+            )
             ->orderByDesc('id')
             ->lockForUpdate()
             ->value('hash');
