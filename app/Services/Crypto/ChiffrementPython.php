@@ -21,10 +21,18 @@ use SensitiveParameter;
  */
 class ChiffrementPython implements Chiffrement
 {
+    /**
+     * Routes ou un 422 signifie « donnee alteree » et non « requete mal
+     * formee » : ce sont les seules ou le service peut echouer a cause du
+     * contenu plutot qu'a cause de l'appel.
+     */
+    private const ROUTES_DECHIFFREMENT = ['/dechiffrer', '/enveloppe/ouvrir'];
+
     public function __construct(
         private readonly string $url,
         private readonly int $timeout = 5,
         private readonly ?string $jeton = null,
+        private readonly int $tailleRsa = 2048,
     ) {}
 
     public function genererCleAes(): string
@@ -34,7 +42,7 @@ class ChiffrementPython implements Chiffrement
 
     public function genererPaireRsa(): array
     {
-        $reponse = $this->appeler('/cle/rsa');
+        $reponse = $this->appeler('/cle/rsa', ['taille' => $this->tailleRsa]);
 
         return ['privee' => $reponse['privee'], 'publique' => $reponse['publique']];
     }
@@ -107,7 +115,7 @@ class ChiffrementPython implements Chiffrement
             throw ErreurCrypto::serviceIndisponible($e->getMessage());
         }
 
-        if ($reponse->status() === 422) {
+        if ($reponse->status() === 422 && in_array($chemin, self::ROUTES_DECHIFFREMENT, true)) {
             throw ErreurCrypto::dechiffrementImpossible();
         }
 
