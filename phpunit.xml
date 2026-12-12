@@ -32,5 +32,14 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!--
+            Les tests utilisent le pilote openssl : ils doivent tourner sans
+            qu'aucun service externe soit lance, et sans payer un appel HTTP
+            par chiffrement. Les deux pilotes produisent le meme format, et
+            les tests du service Python couvrent son implementation.
+        -->
+        <env name="EBOV_CRYPTO_PILOTE" value="local"/>
+        <env name="EBOV_TAILLE_RSA" value="1024"/>
+        <env name="EBOV_ML_ACTIF" value="false"/>
     </php>
 </phpunit>
