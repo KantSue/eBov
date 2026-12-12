@@ -29,3 +29,7 @@ Thumbs.db
 # Base SQLite locale residuelle
 /saas_bovin
 *.sqlite
+
+# Cles cryptographiques : jamais dans le depot
+/storage/app/cles
+*.pem
