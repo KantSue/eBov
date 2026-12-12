@@ -28,7 +28,10 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
 
-            return new ChiffrementLocal((int) config('ebov.crypto.taille_rsa'));
+            return new ChiffrementLocal(
+                (int) config('ebov.crypto.taille_rsa'),
+                config('ebov.crypto.openssl_conf'),
+            );
         });
 
         $this->app->singleton(GestionCles::class);

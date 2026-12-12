@@ -25,7 +25,10 @@ class ChiffrementLocal implements Chiffrement
 
     public const ALGO_SIGNATURE = 'rsa-pkcs1-sha256';
 
-    public function __construct(private readonly int $tailleRsa = 2048) {}
+    public function __construct(
+        private readonly int $tailleRsa = 2048,
+        private readonly ?string $cheminOpensslConf = null,
+    ) {}
 
     public function genererCleAes(): string
     {
@@ -34,16 +37,22 @@ class ChiffrementLocal implements Chiffrement
 
     public function genererPaireRsa(): array
     {
-        $ressource = openssl_pkey_new([
+        $options = [
             'private_key_bits' => $this->tailleRsa,
             'private_key_type' => OPENSSL_KEYTYPE_RSA,
-        ]);
+        ];
+
+        if ($this->cheminOpensslConf !== null && is_file($this->cheminOpensslConf)) {
+            $options['config'] = $this->cheminOpensslConf;
+        }
+
+        $ressource = openssl_pkey_new($options);
 
         if ($ressource === false) {
             throw ErreurCrypto::serviceIndisponible('generation RSA impossible');
         }
 
-        openssl_pkey_export($ressource, $privee);
+        openssl_pkey_export($ressource, $privee, null, $options);
         $details = openssl_pkey_get_details($ressource);
 
         if ($details === false) {

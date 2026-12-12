@@ -43,6 +43,13 @@ return [
         */
         'taille_rsa' => (int) env('EBOV_TAILLE_RSA', 2048),
 
+        /*
+        | Fichier de configuration openssl utilise par le pilote local.
+        | Les installations PHP sous Windows n'en fournissent pas, et sans
+        | lui la generation de cles echoue : le projet en embarque donc un.
+        */
+        'openssl_conf' => env('EBOV_OPENSSL_CONF', resource_path('crypto/openssl.cnf')),
+
     ],
 
     /*
