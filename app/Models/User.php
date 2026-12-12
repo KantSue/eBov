@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ChiffreAttributs;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,10 +11,42 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * Utilisateur de l'application, rattache a une exploitation sauf le
+ * super-admin, qui supervise la plateforme et n'appartient a aucune.
+ *
+ * Les six roles couvrent les trois profils exiges par le cahier des
+ * charges : super_admin et gerant pour l'administration, gerant et
+ * responsable_elevage pour la gestion, trayeur, veterinaire et comptable
+ * pour la saisie de terrain.
+ *
+ * @property int $id
+ * @property int|null $exploitation_id
+ * @property string $nom
+ * @property string $email
+ * @property string|null $telephone
+ * @property string $role
+ * @property bool $actif
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use ChiffreAttributs, HasApiTokens, HasFactory, Notifiable;
+
+    public const ROLES = [
+        'super_admin',
+        'gerant',
+        'responsable_elevage',
+        'trayeur',
+        'veterinaire',
+        'comptable',
+    ];
+
+    /** Roles autorises a creer et modifier des comptes dans leur exploitation. */
+    public const ROLES_ADMINISTRATEURS = ['super_admin', 'gerant'];
+
+    /** Roles qui consultent les montants, les marges et les factures. */
+    public const ROLES_FINANCIERS = ['super_admin', 'gerant', 'comptable'];
 
     protected $fillable = [
         'exploitation_id',
@@ -28,11 +61,15 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
-        'telephone',
     ];
 
-    /** Colonnes chiffrees en AES-256-GCM avec la cle de l'exploitation. */
-    public const CHIFFREES = ['telephone'];
+    /**
+     * @return list<string>
+     */
+    public static function colonnesChiffrees(): array
+    {
+        return ['telephone'];
+    }
 
     protected function casts(): array
     {
@@ -42,19 +79,50 @@ class User extends Authenticatable
         ];
     }
 
+    public function estSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function estGerant(): bool
+    {
+        return $this->role === 'gerant';
+    }
+
+    /**
+     * @param  list<string>  $roles
+     */
+    public function aLeRole(array $roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Vrai si l'utilisateur appartient a l'exploitation donnee. Le
+     * super-admin traverse toutes les exploitations ; c'est le seul.
+     */
+    public function appartientA(?int $exploitationId): bool
+    {
+        if ($this->estSuperAdmin()) {
+            return true;
+        }
+
+        return $exploitationId !== null && $this->exploitation_id === $exploitationId;
+    }
+
     public function exploitation(): BelongsTo
     {
         return $this->belongsTo(Exploitation::class);
     }
 
-    public function traites(): HasMany
+    public function productions(): HasMany
     {
-        return $this->hasMany(Traite::class);
+        return $this->hasMany(Production::class);
     }
 
-    public function chaleurs(): HasMany
+    public function activites(): HasMany
     {
-        return $this->hasMany(Chaleur::class);
+        return $this->hasMany(Activite::class);
     }
 
     public function traitements(): HasMany
@@ -65,15 +133,5 @@ class User extends Authenticatable
     public function journalAudit(): HasMany
     {
         return $this->hasMany(JournalAudit::class);
-    }
-
-    public function tachesAssignees(): HasMany
-    {
-        return $this->hasMany(Tache::class, 'assignee_id');
-    }
-
-    public function tachesCreees(): HasMany
-    {
-        return $this->hasMany(Tache::class, 'createur_id');
     }
 }
