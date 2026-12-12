@@ -20,7 +20,7 @@ return [
 
     'crypto' => [
 
-        'pilote' => env('EBOV_CRYPTO_PILOTE', 'local'),
+        'pilote' => env('EBOV_CRYPTO_PILOTE', 'python'),
 
         'url' => env('EBOV_CRYPTO_URL', 'http://127.0.0.1:8001'),
 
