@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Vaccination extends Model
 {
+    use BelongsToExploitation;
+
     protected $fillable = [
         'exploitation_id',
         'bovin_id',
@@ -21,11 +24,6 @@ class Vaccination extends Model
             'date' => 'date',
             'rappel_prevu' => 'date',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function bovin(): BelongsTo

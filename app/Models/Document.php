@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Document extends Model
 {
+    use BelongsToExploitation;
+
     protected $fillable = [
         'exploitation_id',
         'documentable_type',
@@ -24,11 +26,6 @@ class Document extends Model
         return [
             'taille' => 'integer',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     /** L'objet auquel le document est rattache. */

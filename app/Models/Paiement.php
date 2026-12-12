@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Paiement extends Model
 {
+    use BelongsToExploitation;
+
     protected $fillable = [
         'exploitation_id',
         'facture_id',
@@ -25,11 +28,6 @@ class Paiement extends Model
             'date' => 'date',
             'montant' => 'decimal:2',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function facture(): BelongsTo

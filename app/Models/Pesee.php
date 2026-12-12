@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pesee extends Model
 {
+    use BelongsToExploitation;
+
     protected $fillable = [
         'exploitation_id',
         'bovin_id',
@@ -20,11 +23,6 @@ class Pesee extends Model
             'date' => 'date',
             'poids_kg' => 'decimal:2',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function bovin(): BelongsTo

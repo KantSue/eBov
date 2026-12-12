@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DiagnosticGestation extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'diagnostics_gestation';
 
     /** Duree moyenne de gestation d'une vache, en jours. */
@@ -27,11 +30,6 @@ class DiagnosticGestation extends Model
             'resultat' => 'boolean',
             'date_velage_prevue' => 'date',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function insemination(): BelongsTo

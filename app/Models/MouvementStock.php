@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MouvementStock extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'mouvements_stock';
 
     protected $fillable = [
@@ -28,11 +31,6 @@ class MouvementStock extends Model
             'date' => 'date',
             'date_peremption' => 'date',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function article(): BelongsTo

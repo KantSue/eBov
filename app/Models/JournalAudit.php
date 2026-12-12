@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JournalAudit extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'journal_audit';
 
     protected $fillable = [
@@ -29,11 +32,6 @@ class JournalAudit extends Model
             'anciennes_valeurs' => 'array',
             'nouvelles_valeurs' => 'array',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function user(): BelongsTo

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RacineMerkle extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'racines_merkle';
 
     protected $fillable = [
@@ -27,11 +29,6 @@ class RacineMerkle extends Model
             'date' => 'date',
             'nombre_feuilles' => 'integer',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function traites(): HasMany

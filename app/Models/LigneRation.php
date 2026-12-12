@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LigneRation extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'lignes_ration';
 
     protected $fillable = [
@@ -21,11 +24,6 @@ class LigneRation extends Model
         return [
             'quantite_par_jour' => 'decimal:2',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function ration(): BelongsTo

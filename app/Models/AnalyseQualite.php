@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AnalyseQualite extends Model
 {
+    use BelongsToExploitation;
+
     protected $table = 'analyses_qualite';
 
     protected $fillable = [
@@ -24,11 +27,6 @@ class AnalyseQualite extends Model
             'taux_proteine' => 'decimal:2',
             'cellules' => 'integer',
         ];
-    }
-
-    public function exploitation(): BelongsTo
-    {
-        return $this->belongsTo(Exploitation::class);
     }
 
     public function livraison(): BelongsTo
