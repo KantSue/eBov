@@ -76,8 +76,20 @@ class Bovin extends Model
         $query->whereIn('statut', self::STATUTS_PRODUCTIFS);
     }
 
-    public function ageEnMois(?Carbon $reference = null): int
+    /**
+     * Age en mois, ou null si la date de naissance n'est pas chargee.
+     *
+     * Le cas se produit vraiment : une liste d'activites ne charge que
+     * l'identifiant, le numero de boucle et le nom de l'animal, pour ne pas
+     * tirer deux cents fiches completes. L'age n'est alors pas calculable,
+     * et renvoyer null vaut mieux que de faire tomber la reponse entiere.
+     */
+    public function ageEnMois(?Carbon $reference = null): ?int
     {
+        if ($this->date_naissance === null) {
+            return null;
+        }
+
         return (int) $this->date_naissance->diffInMonths($reference ?? now());
     }
 
