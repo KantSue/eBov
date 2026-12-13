@@ -20,13 +20,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class DepenseController extends Controller
 {
-    public function __construct(private readonly ServiceAudit $audit)
-    {
-        $this->authorizeResource(Depense::class, 'depense');
-    }
+    public function __construct(private readonly ServiceAudit $audit) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Depense::class);
+
         $depenses = Depense::query()
             ->with(['campagne:id,nom', 'auteur:id,nom'])
             ->when($request->string('categorie')->toString(), fn ($q, $c) => $q->where('categorie', $c))
@@ -53,11 +52,13 @@ class DepenseController extends Controller
 
         $this->audit->journaliser('creation', $depense, null, $request->validated());
 
-        return response()->json(new DepenseResource($depense->load('campagne')), 201);
+        return (new DepenseResource($depense->load('campagne')))->response()->setStatusCode(201);
     }
 
     public function show(Depense $depense): DepenseResource
     {
+        $this->authorize('view', $depense);
+
         return new DepenseResource($depense->load(['campagne', 'auteur', 'traitement', 'activite']));
     }
 
@@ -74,6 +75,8 @@ class DepenseController extends Controller
 
     public function destroy(Depense $depense): JsonResponse
     {
+        $this->authorize('delete', $depense);
+
         $this->audit->journaliser('suppression', $depense, $depense->toArray());
 
         $depense->delete();

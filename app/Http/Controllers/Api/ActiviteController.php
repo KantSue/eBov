@@ -21,10 +21,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class ActiviteController extends Controller
 {
-    public function __construct(private readonly ServiceAudit $audit)
-    {
-        $this->authorizeResource(Activite::class, 'activite');
-    }
+    public function __construct(private readonly ServiceAudit $audit) {}
 
     /**
      * Liste filtree, triee et paginee.
@@ -35,6 +32,8 @@ class ActiviteController extends Controller
      */
     public function index(FiltreActiviteRequest $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Activite::class);
+
         $activites = Activite::query()
             ->with(['bovin:id,numero_boucle,nom', 'responsable:id,nom', 'campagne:id,nom'])
             ->filtre($request->filtres())
@@ -65,6 +64,8 @@ class ActiviteController extends Controller
 
     public function show(Activite $activite): ActiviteResource
     {
+        $this->authorize('view', $activite);
+
         return new ActiviteResource($activite->load(['bovin', 'responsable', 'campagne']));
     }
 
@@ -81,6 +82,8 @@ class ActiviteController extends Controller
 
     public function destroy(Activite $activite): JsonResponse
     {
+        $this->authorize('delete', $activite);
+
         $this->audit->journaliser('suppression', $activite, $activite->toArray());
 
         $activite->delete();

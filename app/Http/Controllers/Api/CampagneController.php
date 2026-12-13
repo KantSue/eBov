@@ -20,12 +20,12 @@ class CampagneController extends Controller
     public function __construct(
         private readonly ServiceFinance $finance,
         private readonly ServiceAudit $audit,
-    ) {
-        $this->authorizeResource(Campagne::class, 'campagne');
-    }
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Campagne::class);
+
         $campagnes = Campagne::query()
             ->with('uniteProduction:id,code,nom')
             ->withCount(['productions', 'activites'])
@@ -45,11 +45,13 @@ class CampagneController extends Controller
 
         $this->audit->journaliser('creation', $campagne, null, $request->validated());
 
-        return response()->json(new CampagneResource($campagne->load('uniteProduction')), 201);
+        return (new CampagneResource($campagne->load('uniteProduction')))->response()->setStatusCode(201);
     }
 
     public function show(Campagne $campagne): CampagneResource
     {
+        $this->authorize('view', $campagne);
+
         return new CampagneResource($campagne->load('uniteProduction')->loadCount(['productions', 'activites']));
     }
 
@@ -66,6 +68,8 @@ class CampagneController extends Controller
 
     public function destroy(Campagne $campagne): JsonResponse
     {
+        $this->authorize('delete', $campagne);
+
         $this->audit->journaliser('suppression', $campagne, $campagne->toArray());
 
         $campagne->delete();

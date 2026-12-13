@@ -16,13 +16,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class ClientController extends Controller
 {
-    public function __construct(private readonly ServiceAudit $audit)
-    {
-        $this->authorizeResource(Client::class, 'client');
-    }
+    public function __construct(private readonly ServiceAudit $audit) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Client::class);
+
         $recherche = $request->string('recherche')->toString();
 
         $clients = Client::query()
@@ -45,11 +44,13 @@ class ClientController extends Controller
 
         $this->audit->journaliser('creation', $client, null, ['nom' => $client->nom, 'type' => $client->type]);
 
-        return response()->json(new ClientResource($client), 201);
+        return (new ClientResource($client))->response()->setStatusCode(201);
     }
 
     public function show(Client $client): ClientResource
     {
+        $this->authorize('view', $client);
+
         return new ClientResource($client->loadCount('recettes'));
     }
 
@@ -72,6 +73,8 @@ class ClientController extends Controller
      */
     public function destroy(Client $client): JsonResponse
     {
+        $this->authorize('delete', $client);
+
         if ($client->recettes()->exists()) {
             return response()->json([
                 'message' => 'Ce client a un historique de ventes. Desactivez-le plutot que de le supprimer.',

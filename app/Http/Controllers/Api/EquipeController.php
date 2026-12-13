@@ -65,7 +65,7 @@ class EquipeController extends Controller
             'role' => $membre->role,
         ]);
 
-        return response()->json(new UserResource($membre), 201);
+        return (new UserResource($membre))->response()->setStatusCode(201);
     }
 
     public function show(User $utilisateur): UserResource

@@ -16,13 +16,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class UniteProductionController extends Controller
 {
-    public function __construct(private readonly ServiceAudit $audit)
-    {
-        $this->authorizeResource(UniteProduction::class, 'unite_production');
-    }
+    public function __construct(private readonly ServiceAudit $audit) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', UniteProduction::class);
+
         $unites = UniteProduction::query()
             ->withCount(['bovins', 'campagnes'])
             ->when($request->string('type')->toString(), fn ($q, $type) => $q->where('type', $type))
@@ -40,11 +39,13 @@ class UniteProductionController extends Controller
 
         $this->audit->journaliser('creation', $unite, null, $request->validated());
 
-        return response()->json(new UniteProductionResource($unite), 201);
+        return (new UniteProductionResource($unite))->response()->setStatusCode(201);
     }
 
     public function show(UniteProduction $uniteProduction): UniteProductionResource
     {
+        $this->authorize('view', $uniteProduction);
+
         return new UniteProductionResource(
             $uniteProduction->loadCount(['bovins', 'campagnes'])
         );
@@ -68,6 +69,8 @@ class UniteProductionController extends Controller
      */
     public function destroy(UniteProduction $uniteProduction): JsonResponse
     {
+        $this->authorize('delete', $uniteProduction);
+
         if ($uniteProduction->bovins()->exists() || $uniteProduction->campagnes()->exists()) {
             return response()->json([
                 'message' => 'Cette unite porte encore des animaux ou des campagnes. Passez son etat a inactive.',

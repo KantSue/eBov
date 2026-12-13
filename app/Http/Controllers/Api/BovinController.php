@@ -18,13 +18,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class BovinController extends Controller
 {
-    public function __construct(private readonly ServiceAudit $audit)
-    {
-        $this->authorizeResource(Bovin::class, 'bovin');
-    }
+    public function __construct(private readonly ServiceAudit $audit) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Bovin::class);
+
         $bovins = Bovin::query()
             ->with('uniteProduction:id,code,nom')
             ->when($request->string('recherche')->toString(), fn ($q, $terme) => $q
@@ -50,11 +49,13 @@ class BovinController extends Controller
 
         $this->audit->journaliser('creation', $bovin, null, $request->validated());
 
-        return response()->json(new BovinResource($bovin->load('uniteProduction')), 201);
+        return (new BovinResource($bovin->load('uniteProduction')))->response()->setStatusCode(201);
     }
 
     public function show(Bovin $bovin): BovinResource
     {
+        $this->authorize('view', $bovin);
+
         return new BovinResource($bovin->load(['uniteProduction', 'mere:id,numero_boucle,nom']));
     }
 

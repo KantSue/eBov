@@ -22,12 +22,12 @@ class RecetteController extends Controller
     public function __construct(
         private readonly ServiceRecette $recettes,
         private readonly ServiceAudit $audit,
-    ) {
-        $this->authorizeResource(Recette::class, 'recette');
-    }
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Recette::class);
+
         $recettes = Recette::query()
             ->with('client:id,nom,type')
             ->when($request->integer('client_id'), fn ($q, $id) => $q->where('client_id', $id))
@@ -49,11 +49,13 @@ class RecetteController extends Controller
 
         $recette = $this->recettes->creer($client, $request->validated());
 
-        return response()->json(new RecetteResource($recette->load('client')), 201);
+        return (new RecetteResource($recette->load('client')))->response()->setStatusCode(201);
     }
 
     public function show(Recette $recette): RecetteResource
     {
+        $this->authorize('view', $recette);
+
         return new RecetteResource($recette->load('client'));
     }
 
@@ -70,6 +72,8 @@ class RecetteController extends Controller
 
     public function destroy(Recette $recette): JsonResponse
     {
+        $this->authorize('delete', $recette);
+
         $this->audit->journaliser('suppression', $recette, $recette->toArray());
 
         $recette->delete();

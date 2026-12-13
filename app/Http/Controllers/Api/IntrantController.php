@@ -25,12 +25,12 @@ class IntrantController extends Controller
     public function __construct(
         private readonly ServiceStock $stock,
         private readonly ServiceAudit $audit,
-    ) {
-        $this->authorizeResource(Intrant::class, 'intrant');
-    }
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Intrant::class);
+
         $intrants = Intrant::query()
             ->when($request->string('recherche')->toString(), fn ($q, $terme) => $q
                 ->where('nom', 'like', "%{$terme}%"))
@@ -49,11 +49,13 @@ class IntrantController extends Controller
 
         $this->audit->journaliser('creation', $intrant, null, $request->validated());
 
-        return response()->json(new IntrantResource($intrant), 201);
+        return (new IntrantResource($intrant))->response()->setStatusCode(201);
     }
 
     public function show(Intrant $intrant): IntrantResource
     {
+        $this->authorize('view', $intrant);
+
         return new IntrantResource($intrant);
     }
 
@@ -70,6 +72,8 @@ class IntrantController extends Controller
 
     public function destroy(Intrant $intrant): JsonResponse
     {
+        $this->authorize('delete', $intrant);
+
         $this->audit->journaliser('suppression', $intrant, $intrant->toArray());
 
         $intrant->delete();
