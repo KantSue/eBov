@@ -50,6 +50,13 @@ class JournalAudit extends Model
     /**
      * Ce qui est scelle : qui a fait quoi, sur quoi, et depuis ou.
      *
+     * Les deux colonnes JSON ne sont pas prises telles quelles. MySQL
+     * reecrit le contenu d'une colonne json a l'enregistrement : il
+     * reordonne les cles et ajoute une espace apres chaque deux-points. Le
+     * texte relu n'est donc pas celui qui a ete envoye, et une empreinte
+     * calculee sur le texte brut ne tomberait jamais juste a la relecture.
+     * On les remet donc sous une forme canonique avant de les sceller.
+     *
      * @return array<string, mixed>
      */
     public function donneesAChainer(): array
@@ -59,10 +66,28 @@ class JournalAudit extends Model
             'action' => (string) $this->action,
             'entite_type' => $this->entite_type,
             'entite_id' => $this->entite_id === null ? null : (int) $this->entite_id,
-            'anciennes_valeurs' => $this->getAttributes()['anciennes_valeurs'] ?? null,
-            'nouvelles_valeurs' => $this->getAttributes()['nouvelles_valeurs'] ?? null,
+            'anciennes_valeurs' => $this->canoniser($this->anciennes_valeurs),
+            'nouvelles_valeurs' => $this->canoniser($this->nouvelles_valeurs),
             'adresse_ip' => $this->adresse_ip,
         ];
+    }
+
+    /**
+     * Forme stable d'un contenu JSON : cles triees, a tous les niveaux.
+     */
+    private function canoniser(mixed $valeur): mixed
+    {
+        if (! is_array($valeur)) {
+            return $valeur;
+        }
+
+        $trie = array_map(fn (mixed $element): mixed => $this->canoniser($element), $valeur);
+
+        if (! array_is_list($trie)) {
+            ksort($trie);
+        }
+
+        return $trie;
     }
 
     public function utilisateur(): BelongsTo
