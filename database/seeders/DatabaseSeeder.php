@@ -2,21 +2,20 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Point d'entree des donnees de demonstration.
+ *
+ * WithoutModelEvents n'est volontairement pas utilise : les evenements
+ * participent au comportement de l'application (alertes de stock, delai
+ * d'attente), et un jeu de demonstration qui les court-circuiterait
+ * donnerait une base dans un etat impossible a obtenir normalement.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
-        User::factory()->create([
-            'nom' => 'Super Admin',
-            'email' => 'admin@ebov.mg',
-            'role' => 'super_admin',
-            'exploitation_id' => null,
-        ]);
+        $this->call(DemonstrationSeeder::class);
     }
 }
