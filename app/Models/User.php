@@ -71,6 +71,17 @@ class User extends Authenticatable
         return ['telephone'];
     }
 
+    /**
+     * Le super-admin n'appartient a aucune exploitation : son numero est
+     * protege par la cle systeme. Un compte ne change jamais
+     * d'exploitation, la cle utilisee a l'ecriture reste donc celle de la
+     * lecture.
+     */
+    protected function autoriseLaCleSysteme(): bool
+    {
+        return true;
+    }
+
     protected function casts(): array
     {
         return [
