@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Services\Crypto\Chiffrement;
+use App\Services\Crypto\ErreurCrypto;
 use App\Services\Crypto\GestionCles;
 use Illuminate\Database\Eloquent\Model;
 
@@ -50,7 +51,7 @@ trait ChiffreAttributs
 
                 $modele->setAttribute($colonne, app(Chiffrement::class)->chiffrer(
                     (string) $valeur,
-                    app(GestionCles::class)->cleAes($modele->cleExploitationId()),
+                    $modele->cleDeChiffrement(),
                 ));
             }
         });
@@ -67,10 +68,47 @@ trait ChiffreAttributs
             return $valeur;
         }
 
-        return app(Chiffrement::class)->dechiffrer(
-            $valeur,
-            app(GestionCles::class)->cleAes($this->cleExploitationId()),
-        );
+        return app(Chiffrement::class)->dechiffrer($valeur, $this->cleDeChiffrement());
+    }
+
+    /**
+     * Choisit la cle qui protege cette ligne.
+     *
+     * Le cas normal est la cle de l'exploitation : c'est elle qui garantit
+     * qu'un locataire ne lira jamais les colonnes d'un autre. Reste le cas
+     * des comptes de la plateforme, qui n'appartiennent a aucune
+     * exploitation : ils sont proteges par la cle systeme, derivee de la
+     * cle applicative, comme les lignes de journal sans exploitation.
+     *
+     * Cette tolerance est explicite et limitee : un modele doit la
+     * reclamer en redefinissant autoriseLaCleSysteme(). Sans cela, une
+     * donnee metier enregistree avant de connaitre son exploitation serait
+     * chiffree avec la mauvaise cle, puis illisible une fois rattachee.
+     */
+    protected function cleDeChiffrement(): string
+    {
+        $cles = app(GestionCles::class);
+        $exploitationId = $this->cleExploitationId();
+
+        if ($exploitationId !== null) {
+            return $cles->cleAes($exploitationId);
+        }
+
+        if (! $this->autoriseLaCleSysteme()) {
+            throw new ErreurCrypto(
+                'Operation cryptographique impossible : l\'exploitation de ce modele n\'est pas encore connue.'
+            );
+        }
+
+        return $cles->cleSysteme();
+    }
+
+    /**
+     * Par defaut non : une donnee metier sans exploitation est une erreur.
+     */
+    protected function autoriseLaCleSysteme(): bool
+    {
+        return false;
     }
 
     /**
