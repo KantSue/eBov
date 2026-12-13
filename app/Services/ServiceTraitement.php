@@ -118,7 +118,7 @@ class ServiceTraitement
         }
 
         return Production::where('bovin_id', $traitement->bovin_id)
-            ->where('lait_ecarte', false)
+            ->collectable()
             ->whereDate('date', '>=', $traitement->date->toDateString())
             ->whereDate('date', '<=', $traitement->fin_delai_attente->toDateString())
             ->get();

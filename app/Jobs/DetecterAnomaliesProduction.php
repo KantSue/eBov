@@ -99,7 +99,7 @@ class DetecterAnomaliesProduction implements ShouldQueue
         return Production::withoutGlobalScopes()
             ->where('exploitation_id', $this->exploitationId)
             ->whereDate('date', $date)
-            ->where('lait_ecarte', false)
+            ->collectable()
             ->whereIn('bovin_id', $previsions->keys())
             ->selectRaw('bovin_id, SUM(litres) as litres')
             ->groupBy('bovin_id')

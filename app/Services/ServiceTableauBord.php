@@ -106,7 +106,11 @@ class ServiceTableauBord
      */
     private function production(int $exploitationId, string $aujourdhui, string $debutMois): array
     {
-        $base = fn () => Production::withoutGlobalScopes()->where('exploitation_id', $exploitationId);
+        // nonAnnulees() des le depart : une traite annulee ne doit
+        // apparaitre dans aucun indicateur du tableau de bord.
+        $base = fn () => Production::withoutGlobalScopes()
+            ->where('exploitation_id', $exploitationId)
+            ->nonAnnulees();
 
         $litresJour = (float) $base()->whereDate('date', $aujourdhui)->sum('litres');
         $ecartesJour = (float) $base()->whereDate('date', $aujourdhui)->where('lait_ecarte', true)->sum('litres');

@@ -68,12 +68,16 @@ class ServiceFinance
      */
     public function resultatCampagne(Campagne $campagne): array
     {
+        // Les traites annulees sont exclues partout : une erreur de saisie
+        // ne doit ni gonfler la production ni fausser le cout au litre.
         $produits = (float) Production::withoutGlobalScopes()
             ->where('campagne_id', $campagne->id)
+            ->nonAnnulees()
             ->sum('litres');
 
         $ecartes = (float) Production::withoutGlobalScopes()
             ->where('campagne_id', $campagne->id)
+            ->nonAnnulees()
             ->where('lait_ecarte', true)
             ->sum('litres');
 
