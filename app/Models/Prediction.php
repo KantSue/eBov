@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Sortie du service Python d'apprentissage automatique.
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $exploitation_id
  * @property string $type
- * @property \Illuminate\Support\Carbon $date_prevue
+ * @property Carbon $date_prevue
  * @property string|null $valeur_predite
  * @property bool $anomalie
  * @property string|null $score
@@ -28,6 +29,9 @@ class Prediction extends Model
 {
     /** @use HasFactory<PredictionFactory> */
     use BelongsToExploitation, HasFactory;
+
+    /** Les trois usages prevus du service d'apprentissage. */
+    public const TYPES = ['production', 'anomalie', 'rupture_stock'];
 
     protected $fillable = [
         'exploitation_id',
