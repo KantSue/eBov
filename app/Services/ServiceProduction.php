@@ -74,7 +74,7 @@ class ServiceProduction
         return (float) Production::withoutGlobalScopes()
             ->where('exploitation_id', $exploitationId)
             ->whereDate('date', $date)
-            ->where('lait_ecarte', false)
+            ->collectable()
             ->sum('litres');
     }
 
@@ -86,16 +86,21 @@ class ServiceProduction
     public function annuler(Production $production, string $motif): Production
     {
         DB::transaction(function () use ($production, $motif): void {
-            $ancien = ['lait_ecarte' => $production->lait_ecarte, 'motif_ecart' => $production->motif_ecart];
+            $ancien = ['annulee_le' => null, 'motif_ecart' => $production->motif_ecart];
 
-            // Seules les colonnes hors empreinte sont modifiables : la
-            // chaine ne porte pas motif_ecart, mais porte lait_ecarte.
+            // Seules les colonnes hors empreinte sont touchees : la chaine
+            // porte les litres, la date et lait_ecarte, pas l'annulation.
+            // C'est ce qui permet de corriger une erreur sans detruire la
+            // preuve de ce qui avait ete saisi.
             $production->forceFill([
                 'motif_ecart' => 'Annulee : '.$motif,
+                'annulee_le' => now(),
+                'annulee_par' => Auth::id(),
             ])->save();
 
             $this->audit->journaliser('modification', $production, $ancien, [
                 'motif_ecart' => $production->motif_ecart,
+                'annulee_le' => $production->annulee_le?->toIso8601String(),
             ]);
         });
 
