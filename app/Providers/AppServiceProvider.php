@@ -6,6 +6,7 @@ use App\Services\Crypto\Chiffrement;
 use App\Services\Crypto\ChiffrementLocal;
 use App\Services\Crypto\ChiffrementPython;
 use App\Services\Crypto\GestionCles;
+use App\Services\ML\ClientPrevision;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(GestionCles::class);
+
+        $this->app->singleton(ClientPrevision::class, fn (): ClientPrevision => new ClientPrevision(
+            (bool) config('ebov.ml.actif'),
+            rtrim((string) config('ebov.ml.url'), '/'),
+            (int) config('ebov.ml.timeout'),
+            config('ebov.ml.jeton'),
+        ));
     }
 
     public function boot(): void
