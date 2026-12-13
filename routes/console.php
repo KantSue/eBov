@@ -28,41 +28,45 @@ use Illuminate\Support\Facades\Schedule;
 /**
  * Empile un job par exploitation active.
  *
- * @param  callable(int): void  $pourChaque
+ * Une fermeture et non une fonction nommee : ce fichier est relu a chaque
+ * demarrage de l'application, et les tests en demarrent une par cas. Une
+ * declaration de fonction globale serait alors redeclaree, ce qui est une
+ * erreur fatale en PHP.
+ *
+ * @var callable(callable(int): void): void
  */
-function pourChaqueExploitationActive(callable $pourChaque): void
-{
+$pourChaqueExploitationActive = function (callable $pourChaque): void {
     Exploitation::where('statut', 'active')
         ->pluck('id')
         ->each($pourChaque);
-}
+};
 
 // 01 h 00 : on scelle la journee de la veille, elle est close.
-Schedule::call(function (ServiceMerkle $merkle): void {
+Schedule::call(function (ServiceMerkle $merkle) use ($pourChaqueExploitationActive): void {
     $date = $merkle->derniereJourneeScellable();
 
-    pourChaqueExploitationActive(
+    $pourChaqueExploitationActive(
         fn (int $id) => ScellerJourneeProduction::dispatch($id, $date),
     );
 })->dailyAt('01:00')->name('sceller-production')->withoutOverlapping();
 
 // 02 h 00 : previsions de production pour la semaine a venir.
-Schedule::call(function (): void {
-    pourChaqueExploitationActive(
+Schedule::call(function () use ($pourChaqueExploitationActive): void {
+    $pourChaqueExploitationActive(
         fn (int $id) => CalculerPrevisionsProduction::dispatch($id),
     );
 })->dailyAt('02:00')->name('prevoir-production')->withoutOverlapping();
 
 // 03 h 00 : comparaison des previsions de la veille aux traites reelles.
-Schedule::call(function (): void {
-    pourChaqueExploitationActive(
+Schedule::call(function () use ($pourChaqueExploitationActive): void {
+    $pourChaqueExploitationActive(
         fn (int $id) => DetecterAnomaliesProduction::dispatch($id),
     );
 })->dailyAt('03:00')->name('detecter-anomalies')->withoutOverlapping();
 
 // 04 h 00 : dates d'epuisement des stocks, pour commander a temps.
-Schedule::call(function (): void {
-    pourChaqueExploitationActive(
+Schedule::call(function () use ($pourChaqueExploitationActive): void {
+    $pourChaqueExploitationActive(
         fn (int $id) => PrevoirRupturesStock::dispatch($id),
     );
 })->dailyAt('04:00')->name('prevoir-ruptures')->withoutOverlapping();
