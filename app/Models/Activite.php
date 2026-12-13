@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Operation technique realisee pendant une campagne.
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $campagne_id
  * @property int|null $bovin_id
  * @property string $type
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $cout
  */
 class Activite extends Model

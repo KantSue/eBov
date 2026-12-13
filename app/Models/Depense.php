@@ -7,6 +7,7 @@ use Database\Factories\DepenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Charge de l'exploitation.
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $exploitation_id
  * @property string $categorie
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $montant
  */
 class Depense extends Model

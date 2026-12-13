@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToExploitation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Scellement quotidien de la production.
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $exploitation_id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $racine
  * @property int $nombre_feuilles
  * @property string|null $signature

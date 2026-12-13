@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Cycle de production : la periode sur laquelle on compare les resultats.
@@ -18,8 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $unite_production_id
  * @property string $nom
  * @property string $statut
- * @property \Illuminate\Support\Carbon $date_debut
- * @property \Illuminate\Support\Carbon $date_fin_prevue
+ * @property Carbon $date_debut
+ * @property Carbon $date_fin_prevue
  */
 class Campagne extends Model
 {

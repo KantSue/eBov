@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Module specialise : soin administre a un animal.
@@ -23,10 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $exploitation_id
  * @property int $bovin_id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string|null $diagnostic
  * @property int $delai_attente_jours
- * @property \Illuminate\Support\Carbon|null $fin_delai_attente
+ * @property Carbon|null $fin_delai_attente
  */
 class Traitement extends Model
 {

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Recette de l'exploitation. Une vente de lait tient lieu de bon de
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $exploitation_id
  * @property int $client_id
  * @property string $type
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $montant
  * @property string $statut
  * @property string|null $qr_code
