@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Une traite : la donnee la plus sensible du projet.
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $exploitation_id
  * @property int $bovin_id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $moment
  * @property string $litres
  * @property bool $lait_ecarte
@@ -50,20 +51,40 @@ class Production extends Model
             'date' => 'date',
             'litres' => 'decimal:2',
             'lait_ecarte' => 'boolean',
+            'annulee_le' => 'datetime',
             'taux_matiere_grasse' => 'decimal:2',
             'taux_proteine' => 'decimal:2',
         ];
     }
 
     /**
-     * Lait reellement collectable : le lait ecarte ne compte pas dans les
-     * volumes livrables, meme s'il reste trace pour l'historique de l'animal.
+     * Lait reellement collectable.
+     *
+     * Deux exclusions, pour deux raisons differentes : le lait ecarte reste
+     * trace pour l'historique de l'animal mais n'est pas livrable, et une
+     * traite annulee est une erreur de saisie qui n'a jamais eu lieu. Dans
+     * les deux cas la ligne demeure, puisqu'elle est scellee.
      *
      * @param  Builder<Production>  $query
      */
     public function scopeCollectable(Builder $query): void
     {
-        $query->where('lait_ecarte', false);
+        $query->where('lait_ecarte', false)->whereNull('annulee_le');
+    }
+
+    /**
+     * Traites qui comptent encore, lait ecarte compris.
+     *
+     * @param  Builder<Production>  $query
+     */
+    public function scopeNonAnnulees(Builder $query): void
+    {
+        $query->whereNull('annulee_le');
+    }
+
+    public function estAnnulee(): bool
+    {
+        return $this->annulee_le !== null;
     }
 
     /**
