@@ -1,8 +1,68 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Jobs\CalculerPrevisionsProduction;
+use App\Jobs\DetecterAnomaliesProduction;
+use App\Jobs\PrevoirRupturesStock;
+use App\Jobs\ScellerJourneeProduction;
+use App\Models\Exploitation;
+use App\Services\ServiceMerkle;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Travaux planifies
+|--------------------------------------------------------------------------
+|
+| Les quatre taches nocturnes de la plateforme. Chacune empile un job par
+| exploitation plutot qu'un job global : une exploitation dont le traitement
+| echoue n'empeche pas les autres d'aboutir, et les jobs se repartissent
+| entre plusieurs workers.
+|
+| L'ordre compte. Le scellement passe en premier, a l'heure ou plus aucune
+| traite de la veille n'arrive. Les previsions suivent, puis la detection
+| d'anomalies, qui a besoin des previsions de la veille pour avoir quelque
+| chose a comparer.
+|
+*/
+
+/**
+ * Empile un job par exploitation active.
+ *
+ * @param  callable(int): void  $pourChaque
+ */
+function pourChaqueExploitationActive(callable $pourChaque): void
+{
+    Exploitation::where('statut', 'active')
+        ->pluck('id')
+        ->each($pourChaque);
+}
+
+// 01 h 00 : on scelle la journee de la veille, elle est close.
+Schedule::call(function (ServiceMerkle $merkle): void {
+    $date = $merkle->derniereJourneeScellable();
+
+    pourChaqueExploitationActive(
+        fn (int $id) => ScellerJourneeProduction::dispatch($id, $date),
+    );
+})->dailyAt('01:00')->name('sceller-production')->withoutOverlapping();
+
+// 02 h 00 : previsions de production pour la semaine a venir.
+Schedule::call(function (): void {
+    pourChaqueExploitationActive(
+        fn (int $id) => CalculerPrevisionsProduction::dispatch($id),
+    );
+})->dailyAt('02:00')->name('prevoir-production')->withoutOverlapping();
+
+// 03 h 00 : comparaison des previsions de la veille aux traites reelles.
+Schedule::call(function (): void {
+    pourChaqueExploitationActive(
+        fn (int $id) => DetecterAnomaliesProduction::dispatch($id),
+    );
+})->dailyAt('03:00')->name('detecter-anomalies')->withoutOverlapping();
+
+// 04 h 00 : dates d'epuisement des stocks, pour commander a temps.
+Schedule::call(function (): void {
+    pourChaqueExploitationActive(
+        fn (int $id) => PrevoirRupturesStock::dispatch($id),
+    );
+})->dailyAt('04:00')->name('prevoir-ruptures')->withoutOverlapping();
