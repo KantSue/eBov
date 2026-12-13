@@ -33,3 +33,8 @@ Thumbs.db
 # Cles cryptographiques : jamais dans le depot
 /storage/app/cles
 *.pem
+
+# Services Python
+__pycache__/
+.pytest_cache/
+/services/*/.venv
