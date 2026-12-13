@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Events\ProductionEnregistree;
+use App\Events\RecetteEmise;
+use App\Events\StockCritique;
+use App\Listeners\InvaliderCacheTableauBord;
 use App\Services\Crypto\Chiffrement;
 use App\Services\Crypto\ChiffrementLocal;
 use App\Services\Crypto\ChiffrementPython;
 use App\Services\Crypto\GestionCles;
 use App\Services\ML\ClientPrevision;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -50,5 +55,19 @@ class AppServiceProvider extends ServiceProvider
     {
         // MySQL anterieur a 5.7.7 limite la longueur des index.
         Schema::defaultStringLength(191);
+
+        $this->enregistrerEcouteurs();
+    }
+
+    /**
+     * Laravel decouvre seul les listeners dont la methode s'appelle handle.
+     * InvaliderCacheTableauBord en expose trois, une par evenement : elle
+     * doit donc etre branchee explicitement.
+     */
+    private function enregistrerEcouteurs(): void
+    {
+        Event::listen(ProductionEnregistree::class, [InvaliderCacheTableauBord::class, 'surProduction']);
+        Event::listen(RecetteEmise::class, [InvaliderCacheTableauBord::class, 'surRecette']);
+        Event::listen(StockCritique::class, [InvaliderCacheTableauBord::class, 'surStock']);
     }
 }
