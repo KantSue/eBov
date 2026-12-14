@@ -130,6 +130,7 @@ def test_une_liste_vide_ne_fait_pas_tomber_le_service():
         ("/prevoir/production", {"animaux": []}),
         ("/detecter/anomalies", {"observations": []}),
         ("/prevoir/rupture", {"intrants": []}),
+        ("/analyser/rentabilite", {"vaches": [], "prix_litre": 1550.0}),
     ]:
         reponse = client.post(chemin, json=corps)
 
@@ -156,3 +157,74 @@ def test_sans_jeton_configure_les_routes_restent_ouvertes():
     reponse = client.post("/detecter/anomalies", json={"observations": []})
 
     assert reponse.status_code == 200
+
+
+def troupeau(nombre: int = 12) -> list[dict]:
+    return [{
+        "bovin_id": i,
+        "numero_boucle": f"MG-{i:03d}",
+        "race": "Holstein",
+        "rang_lactation": 3,
+        "jours_lactation": 120,
+        "jours_en_production": 90,
+        "litres_collectables": (18.0 if i < 9 else 6.0) * 90,
+        "litres_ecartes": 0.0,
+        "cout_soins": 0.0 if i < 9 else 250_000.0,
+        "cout_alimentation": 180_000.0,
+        "amortissement": 30_000.0,
+    } for i in range(1, nombre + 1)]
+
+
+def test_l_analyse_de_rentabilite_respecte_le_contrat():
+    reponse = client.post("/analyser/rentabilite", json={
+        "vaches": troupeau(),
+        "prix_litre": 1550.0,
+        "jours_periode": 90,
+    })
+
+    assert reponse.status_code == 200
+
+    corps = reponse.json()
+    assert set(corps) >= {"version_modele", "predictions", "methode", "groupes"}
+    assert len(corps["predictions"]) == 12
+
+    premiere = corps["predictions"][0]
+    assert set(premiere) >= {"bovin_id", "marge", "segment", "rang", "score", "motif"}
+    assert premiere["rang"] == 1, "La liste est triee de la moins rentable a la meilleure."
+
+
+def test_la_version_annoncee_n_est_pas_celle_du_modele_de_production():
+    """Cette analyse n'utilise pas le modele de production.
+
+    Lui attribuer sa version laisserait croire qu'une reconstruction du
+    modele a change le classement du troupeau, ce qui est faux.
+    """
+    reponse = client.post("/analyser/rentabilite", json={
+        "vaches": troupeau(),
+        "prix_litre": 1550.0,
+    })
+
+    assert reponse.json()["version_modele"].startswith("rentabilite-")
+
+
+def test_un_prix_du_litre_absent_ou_nul_est_refuse():
+    """Sans prix, la marge n'existe pas : mieux vaut refuser que renvoyer
+    des zeros qui passeraient pour des resultats."""
+    sans_prix = client.post("/analyser/rentabilite", json={"vaches": troupeau(8)})
+    assert sans_prix.status_code == 422
+
+    prix_nul = client.post("/analyser/rentabilite", json={
+        "vaches": troupeau(8),
+        "prix_litre": 0,
+    })
+    assert prix_nul.status_code == 422
+
+
+def test_un_troupeau_vide_renvoie_une_liste_vide():
+    reponse = client.post("/analyser/rentabilite", json={
+        "vaches": [],
+        "prix_litre": 1550.0,
+    })
+
+    assert reponse.status_code == 200
+    assert reponse.json()["predictions"] == []
