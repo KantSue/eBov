@@ -81,6 +81,30 @@ class ClientPrevision
     }
 
     /**
+     * Classement du troupeau par rentabilite.
+     *
+     * Le prix du litre est transmis plutot que fixe dans le service : il
+     * change d'une exploitation a l'autre et d'une saison a l'autre, et une
+     * marge calculee sur un prix perime ne vaut rien.
+     *
+     * @param  list<array<string, mixed>>  $vaches  bovin_id, numero_boucle, race,
+     *                                              rang_lactation, jours_lactation,
+     *                                              jours_en_production,
+     *                                              litres_collectables, litres_ecartes,
+     *                                              cout_soins, cout_alimentation,
+     *                                              amortissement
+     * @return array{version_modele: string|null, predictions: list<array<string, mixed>>}
+     */
+    public function analyserRentabilite(array $vaches, float $prixLitre, int $joursPeriode = 90): array
+    {
+        return $this->appeler('/analyser/rentabilite', [
+            'vaches' => $vaches,
+            'prix_litre' => $prixLitre,
+            'jours_periode' => $joursPeriode,
+        ]);
+    }
+
+    /**
      * Etat du service, pour l'afficher honnetement dans l'interface plutot
      * que de laisser croire a un modele qui tourne alors qu'il est eteint.
      *
