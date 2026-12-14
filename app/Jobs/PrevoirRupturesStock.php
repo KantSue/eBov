@@ -58,7 +58,7 @@ class PrevoirRupturesStock implements ShouldQueue
                     'exploitation_id' => $this->exploitationId,
                     'type' => 'rupture_stock',
                     'intrant_id' => $prediction['intrant_id'],
-                    'date_prevue' => $prediction['date_rupture'],
+                    'date_prevue' => Carbon::parse($prediction['date_rupture'])->startOfDay(),
                 ],
                 [
                     'valeur_predite' => $prediction['jours_restants'],

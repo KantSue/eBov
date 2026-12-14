@@ -119,7 +119,7 @@ class CalculerPrevisionsProduction implements ShouldQueue
                         'exploitation_id' => $this->exploitationId,
                         'type' => 'production',
                         'bovin_id' => $prediction['bovin_id'],
-                        'date_prevue' => $prediction['date_prevue'],
+                        'date_prevue' => Carbon::parse($prediction['date_prevue'])->startOfDay(),
                     ],
                     [
                         'valeur_predite' => $prediction['litres_prevus'],
