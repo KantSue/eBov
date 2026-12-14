@@ -30,8 +30,8 @@ class Prediction extends Model
     /** @use HasFactory<PredictionFactory> */
     use BelongsToExploitation, HasFactory;
 
-    /** Les trois usages prevus du service d'apprentissage. */
-    public const TYPES = ['production', 'anomalie', 'rupture_stock'];
+    /** Les quatre usages du service d'apprentissage. */
+    public const TYPES = ['production', 'anomalie', 'rupture_stock', 'rentabilite'];
 
     protected $fillable = [
         'exploitation_id',
@@ -44,6 +44,7 @@ class Prediction extends Model
         'anomalie',
         'score',
         'version_modele',
+        'detail',
         'traitee',
     ];
 
@@ -55,6 +56,7 @@ class Prediction extends Model
             'valeur_observee' => 'decimal:2',
             'anomalie' => 'boolean',
             'score' => 'decimal:4',
+            'detail' => 'array',
             'traitee' => 'boolean',
         ];
     }
