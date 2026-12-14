@@ -1,6 +1,6 @@
 """Service de prevision eBov.
 
-Trois routes utiles, une route de sante, et le contrat fixe par le client
+Quatre routes utiles, une route de sante, et le contrat fixe par le client
 PHP ``App\\Services\\ML\\ClientPrevision`` : chaque reponse porte
 ``version_modele`` et ``predictions``. Laravel range ces previsions dans sa
 table et ne sait rien du modele qui les a produites, hormis sa version.
@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 import anomalies
 import modele
+import rentabilite
 import stocks
 
 VERSION_SERVICE = "1.0.0"
@@ -28,7 +29,10 @@ VERSION_SERVICE = "1.0.0"
 application = FastAPI(
     title="eBov - service de prevision",
     version=VERSION_SERVICE,
-    description="Prevision de production laitiere, detection d'anomalies et ruptures de stock.",
+    description=(
+        "Prevision de production laitiere, detection d'anomalies, "
+        "ruptures de stock et rentabilite du troupeau."
+    ),
 )
 
 # Charge une fois au demarrage : recharger le modele a chaque requete
@@ -101,6 +105,26 @@ class IntrantSuivi(BaseModel):
 class DemandeRupture(BaseModel):
     intrants: list[IntrantSuivi]
     horizon_jours: int = Field(default=30, ge=1, le=365)
+
+
+class VacheSuivie(BaseModel):
+    bovin_id: int
+    numero_boucle: str | None = None
+    race: str | None = None
+    rang_lactation: int | None = None
+    jours_lactation: int | None = None
+    jours_en_production: int | None = None
+    litres_collectables: float = 0.0
+    litres_ecartes: float = 0.0
+    cout_soins: float = 0.0
+    cout_alimentation: float = 0.0
+    amortissement: float = 0.0
+
+
+class DemandeRentabilite(BaseModel):
+    vaches: list[VacheSuivie]
+    prix_litre: float = Field(gt=0)
+    jours_periode: int = Field(default=90, ge=7, le=400)
 
 
 @application.get("/sante")
@@ -181,4 +205,29 @@ def prevoir_rupture(demande: DemandeRupture) -> dict:
             [i.model_dump() for i in demande.intrants],
             demande.horizon_jours,
         ),
+    }
+
+
+@application.post("/analyser/rentabilite", dependencies=[Depends(verifier_jeton)])
+def analyser_rentabilite(demande: DemandeRentabilite) -> dict:
+    """Classe le troupeau et designe les vaches qui coutent plus qu'elles ne
+    rapportent.
+
+    La version renvoyee n'est pas celle du modele de production : cette
+    analyse ne s'appuie pas sur lui. Elle combine un calcul de marge et un
+    k-moyennes ajuste sur le troupeau soumis, sans entrainement prealable,
+    et il serait trompeur de lui attribuer la version d'un modele qu'elle
+    n'utilise pas.
+    """
+    resultat = rentabilite.analyser(
+        [v.model_dump() for v in demande.vaches],
+        demande.prix_litre,
+        demande.jours_periode,
+    )
+
+    return {
+        "version_modele": f"rentabilite-{VERSION_SERVICE}-{resultat['methode']}",
+        "methode": resultat["methode"],
+        "groupes": resultat["groupes"],
+        "predictions": resultat["predictions"],
     }
