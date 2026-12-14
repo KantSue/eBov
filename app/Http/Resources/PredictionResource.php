@@ -30,6 +30,9 @@ class PredictionResource extends JsonResource
             'anomalie' => $this->anomalie,
             'score' => $this->score === null ? null : (float) $this->score,
             'version_modele' => $this->version_modele,
+            // Porte ce qu'un nombre ne dit pas : pour la rentabilite, la
+            // marge detaillee, le segment du troupeau et le motif.
+            'detail' => $this->detail,
             'traitee' => $this->traitee,
             'bovin_id' => $this->bovin_id,
             'bovin' => new BovinResource($this->whenLoaded('bovin')),
