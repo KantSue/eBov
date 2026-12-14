@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\AnalyserRentabiliteBovins;
 use App\Jobs\CalculerPrevisionsProduction;
 use App\Jobs\DetecterAnomaliesProduction;
 use App\Jobs\PrevoirRupturesStock;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Schedule;
 | Travaux planifies
 |--------------------------------------------------------------------------
 |
-| Les quatre taches nocturnes de la plateforme. Chacune empile un job par
+| Les cinq taches nocturnes de la plateforme. Chacune empile un job par
 | exploitation plutot qu'un job global : une exploitation dont le traitement
 | echoue n'empeche pas les autres d'aboutir, et les jobs se repartissent
 | entre plusieurs workers.
@@ -70,3 +71,12 @@ Schedule::call(function () use ($pourChaqueExploitationActive): void {
         fn (int $id) => PrevoirRupturesStock::dispatch($id),
     );
 })->dailyAt('04:00')->name('prevoir-ruptures')->withoutOverlapping();
+
+// 05 h 00 : classement du troupeau par rentabilite. En dernier, car il lit
+// les traites et les soins du trimestre : rien ne presse, et la tache est
+// la plus lourde des cinq.
+Schedule::call(function () use ($pourChaqueExploitationActive): void {
+    $pourChaqueExploitationActive(
+        fn (int $id) => AnalyserRentabiliteBovins::dispatch($id),
+    );
+})->dailyAt('05:00')->name('analyser-rentabilite')->withoutOverlapping();
