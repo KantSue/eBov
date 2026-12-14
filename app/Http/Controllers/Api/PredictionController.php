@@ -38,7 +38,13 @@ class PredictionController extends Controller
             ->when($request->boolean('anomalies_seulement'), fn ($q) => $q->alertesEnAttente())
             ->when($filtres['depuis'] ?? null, fn ($q, $d) => $q->where('date_prevue', '>=', $d))
             ->when($filtres['jusqua'] ?? null, fn ($q, $d) => $q->where('date_prevue', '<=', $d))
-            ->orderBy('date_prevue')
+            // La rentabilite se lit par urgence : toutes les lignes portent
+            // la meme date, les trier par date ne dirait rien.
+            ->when(
+                ($filtres['type'] ?? null) === 'rentabilite',
+                fn ($q) => $q->orderByDesc('score'),
+                fn ($q) => $q->orderBy('date_prevue'),
+            )
             ->orderByDesc('id')
             ->paginate($filtres['par_page'] ?? 50)
             ->withQueryString();
