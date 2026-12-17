@@ -3,28 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToExploitation;
-use Database\Factories\CampagneFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
-/**
- * Cycle de production : la periode sur laquelle on compare les resultats.
- *
- * @property int $id
- * @property int $exploitation_id
- * @property int $unite_production_id
- * @property string $nom
- * @property string $statut
- * @property Carbon $date_debut
- * @property Carbon $date_fin_prevue
- */
 class Campagne extends Model
 {
-    /** @use HasFactory<CampagneFactory> */
     use BelongsToExploitation, HasFactory;
 
     protected $fillable = [
@@ -49,9 +35,6 @@ class Campagne extends Model
         ];
     }
 
-    /**
-     * @param  Builder<Campagne>  $query
-     */
     public function scopeActives(Builder $query): void
     {
         $query->where('statut', 'en_cours');

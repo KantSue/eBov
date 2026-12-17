@@ -12,13 +12,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/**
- * Parcours de l'API, du point de vue du client Angular.
- *
- * On verifie ici ce que l'interface rencontre vraiment : le refus sans
- * jeton, la forme des reponses, les codes de retour. Les tests de policy
- * disent qui a le droit ; ceux-ci disent que la route repond comme promis.
- */
 class ApiParcoursTest extends TestCase
 {
     use RefreshDatabase;
@@ -50,7 +43,6 @@ class ApiParcoursTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'rakoto@analamanga.mg', 'role' => 'gerant']);
         $this->assertDatabaseCount('cles_exploitation', 1);
 
-        // Le NIF ne doit pas se retrouver en clair dans la table.
         $this->assertDatabaseMissing('exploitations', ['nif' => '1234567890']);
     }
 
@@ -90,7 +82,7 @@ class ApiParcoursTest extends TestCase
         $this->actingAs($gerant, 'sanctum')
             ->getJson('/api/v1/tableau-bord')
             ->assertOk()
-            ->assertJsonStructure(['donnees', 'service_prevision']);
+            ->assertJsonStructure(['donnees']);
     }
 
     public function test_la_creation_d_un_bovin_puis_sa_relecture(): void
@@ -133,10 +125,6 @@ class ApiParcoursTest extends TestCase
         ]);
     }
 
-    /**
-     * Une sortie de stock superieure au disponible doit etre refusee avec
-     * un code explicite, pas provoquer une erreur 500 ni un stock negatif.
-     */
     public function test_une_sortie_de_stock_impossible_renvoie_409(): void
     {
         ['exploitation' => $exploitation, 'gerant' => $gerant] = $this->exploitationComplete();
@@ -145,7 +133,6 @@ class ApiParcoursTest extends TestCase
             'exploitation_id' => $exploitation->id,
             'quantite_disponible' => 10,
         ]);
-
         $this->actingAs($gerant, 'sanctum')
             ->postJson('/api/v1/intrants/'.$intrant->id.'/mouvement', [
                 'type' => 'sortie',
@@ -158,10 +145,6 @@ class ApiParcoursTest extends TestCase
         $this->assertSame(10.0, (float) $intrant->fresh()->quantite_disponible);
     }
 
-    /**
-     * Le bon de livraison est verifiable sans compte : c'est la laiterie
-     * qui scanne le QR code, et elle n'en a pas.
-     */
     public function test_un_bon_emis_est_verifiable_publiquement(): void
     {
         ['exploitation' => $exploitation, 'campagne' => $campagne, 'gerant' => $gerant] = $this->exploitationComplete();
@@ -182,7 +165,6 @@ class ApiParcoursTest extends TestCase
 
         $this->assertNotEmpty($jeton);
 
-        // Sans aucune authentification, cette fois.
         $this->getJson('/api/v1/verifier/'.$jeton)
             ->assertOk()
             ->assertJsonPath('controles.signature', true)

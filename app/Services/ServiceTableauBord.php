@@ -6,26 +6,12 @@ use App\Models\Activite;
 use App\Models\Bovin;
 use App\Models\Campagne;
 use App\Models\Intrant;
-use App\Models\Prediction;
 use App\Models\Production;
 use App\Models\Traitement;
 use App\Models\UniteProduction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Indicateurs du tableau de bord.
- *
- * Ces chiffres coutent une dizaine d'agregations ; les recalculer a chaque
- * ouverture d'ecran serait du gaspillage puisqu'ils ne bougent qu'a la
- * saisie. Ils sont donc mis en cache par exploitation.
- *
- * La strategie d'invalidation est volontairement simple : une seule cle par
- * exploitation, purgee des qu'une production, une recette ou une depense
- * change (voir InvaliderCacheTableauBord). Un cache a cles multiples serait
- * plus fin, mais oublier d'en invalider une afficherait un chiffre faux, ce
- * qui est pire que de recalculer.
- */
 class ServiceTableauBord
 {
     public function __construct(
@@ -43,9 +29,6 @@ class ServiceTableauBord
         Cache::forget(self::cleCache($exploitationId));
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function indicateurs(int $exploitationId): array
     {
         return Cache::remember(
@@ -55,9 +38,6 @@ class ServiceTableauBord
         );
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function calculer(int $exploitationId): array
     {
         $aujourdhui = Carbon::today()->toDateString();
@@ -84,9 +64,6 @@ class ServiceTableauBord
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function troupeau(int $exploitationId): array
     {
         $presents = Bovin::withoutGlobalScopes()
@@ -101,13 +78,9 @@ class ServiceTableauBord
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function production(int $exploitationId, string $aujourdhui, string $debutMois): array
     {
-        // nonAnnulees() des le depart : une traite annulee ne doit
-        // apparaitre dans aucun indicateur du tableau de bord.
+
         $base = fn () => Production::withoutGlobalScopes()
             ->where('exploitation_id', $exploitationId)
             ->nonAnnulees();
@@ -123,16 +96,12 @@ class ServiceTableauBord
             'litres_collectables_aujourdhui' => round($litresJour - $ecartesJour, 2),
             'litres_ecartes_aujourdhui' => round($ecartesJour, 2),
             'litres_mois' => round($litresMois, 2),
-            // Indicateur calcule : la moyenne par vache traite dit si une
-            // baisse vient du troupeau ou d'une vache qui manque a l'appel.
+
             'moyenne_par_vache' => $vachesTraites > 0 ? round($litresJour / $vachesTraites, 2) : 0.0,
             'vaches_traites' => $vachesTraites,
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function stocks(int $exploitationId): array
     {
         $intrants = Intrant::withoutGlobalScopes()->where('exploitation_id', $exploitationId);
@@ -146,11 +115,6 @@ class ServiceTableauBord
         ];
     }
 
-    /**
-     * Ce qui demande une action aujourd'hui.
-     *
-     * @return array<string, mixed>
-     */
     private function alertes(int $exploitationId): array
     {
         $aujourdhui = Carbon::today()->toDateString();
@@ -166,19 +130,12 @@ class ServiceTableauBord
                 ->whereDate('fin_delai_attente', '>=', $aujourdhui)
                 ->distinct('bovin_id')
                 ->count('bovin_id'),
-            'anomalies_production' => Prediction::withoutGlobalScopes()
-                ->where('exploitation_id', $exploitationId)
-                ->alertesEnAttente()
-                ->count(),
             'integrite' => $this->integrite->toutEstIntact(
                 $this->integrite->verifierToutesLesChaines($exploitationId),
             ),
         ];
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     private function activitesRecentes(int $exploitationId, int $limite = 10): array
     {
         return Activite::withoutGlobalScopes()

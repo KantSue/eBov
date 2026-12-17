@@ -9,16 +9,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Saisie d'une traite.
- *
- * Les regles vont au-dela du format : elles verifient que l'animal existe
- * dans l'exploitation de l'utilisateur, qu'il est bien en lactation, et
- * qu'on ne saisit pas deux fois la meme traite. La derniere verification est
- * doublee par une contrainte d'unicite en base : la validation previent
- * l'utilisateur proprement, la base garantit le resultat meme en cas de
- * double envoi simultane.
- */
 class ProductionRequest extends FormRequest
 {
     public function authorize(): bool
@@ -26,15 +16,10 @@ class ProductionRequest extends FormRequest
         return $this->user()->can('create', Production::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
-            // exists sans filtre suffirait a valider, mais laisserait
-            // deviner les identifiants des autres exploitations : la
-            // contrainte sur exploitation_id ferme cette fuite.
+
             'campagne_id' => [
                 'required',
                 Rule::exists('campagnes', 'id')->where('exploitation_id', $this->user()->exploitation_id),
@@ -62,9 +47,6 @@ class ProductionRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [
@@ -76,7 +58,6 @@ class ProductionRequest extends FormRequest
     private function verifierAnimalEnLactation(Validator $validateur): void
     {
         $bovin = Bovin::find($this->input('bovin_id'));
-
         if ($bovin === null) {
             return;
         }

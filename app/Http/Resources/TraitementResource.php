@@ -2,24 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Traitement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * @mixin Traitement
- */
 class TraitementResource extends JsonResource
 {
-    /**
-     * Le diagnostic n'est dechiffre que pour les soignants : c'est la
-     * capacite voirDiagnostic de TraitementPolicy qui en decide, et non
-     * l'interface. Un comptable voit qu'un animal est traite et jusqu'a
-     * quand son lait est ecarte, ce dont il a besoin, et rien de plus.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [

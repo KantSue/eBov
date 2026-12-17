@@ -14,12 +14,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Intrants et mouvements de stock.
- *
- * Toute modification de quantite passe par ServiceStock : le controleur ne
- * touche jamais a quantite_disponible lui-meme.
- */
 class IntrantController extends Controller
 {
     public function __construct(
@@ -81,13 +75,6 @@ class IntrantController extends Controller
         return response()->json(null, 204);
     }
 
-    /**
-     * Enregistre un mouvement de stock.
-     *
-     * Le refus pour stock insuffisant remonte en 409 depuis
-     * StockInsuffisant : aucune gestion d'erreur ici, l'exception sait se
-     * rendre elle-meme.
-     */
     public function mouvement(MouvementStockRequest $request, Intrant $intrant): JsonResponse
     {
         $donnees = $request->validated();
@@ -95,7 +82,6 @@ class IntrantController extends Controller
         $options = array_intersect_key($donnees, array_flip([
             'campagne_id', 'activite_id', 'cout_unitaire', 'date', 'date_peremption', 'motif',
         ]));
-
         $mouvement = match ($donnees['type']) {
             'entree' => $this->stock->entrer($intrant, $quantite, $options),
             'sortie' => $this->stock->sortir($intrant, $quantite, $options),
@@ -116,9 +102,6 @@ class IntrantController extends Controller
         ], 201);
     }
 
-    /**
-     * Historique des mouvements d'un intrant.
-     */
     public function mouvements(Request $request, Intrant $intrant): JsonResponse
     {
         $this->authorize('view', $intrant);

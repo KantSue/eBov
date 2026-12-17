@@ -4,11 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Fiche individuelle d'un animal du troupeau.
- * date_dernier_velage sert au calcul des jours de lactation, variable
- * d'entree du modele de prevision de production.
- */
 return new class extends Migration
 {
     public function up(): void

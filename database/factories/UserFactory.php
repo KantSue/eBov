@@ -3,21 +3,14 @@
 namespace Database\Factories;
 
 use App\Models\Exploitation;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
 class UserFactory extends Factory
 {
     protected static ?string $password = null;
 
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -32,9 +25,6 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Rattache le compte a une exploitation, en la creant si besoin.
-     */
     public function de(Exploitation|int|null $exploitation = null): static
     {
         return $this->state(function () use ($exploitation): array {
@@ -73,10 +63,6 @@ class UserFactory extends Factory
         return $this->state(['role' => 'comptable']);
     }
 
-    /**
-     * Le super-admin n'appartient a aucune exploitation : il supervise la
-     * plateforme, et son exploitation_id doit rester nul.
-     */
     public function superAdmin(): static
     {
         return $this->state([

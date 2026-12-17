@@ -1,10 +1,3 @@
-"""
-Tests des primitives cryptographiques.
-
-On y verifie surtout ce qui doit echouer : un chiffrement qui se dechiffre
-ne prouve pas grand-chose, alors qu'un octet modifie qui passe inapercu
-signalerait un schema inutile.
-"""
 
 from __future__ import annotations
 
@@ -15,9 +8,6 @@ import pytest
 import crypto_core
 
 
-# --------------------------------------------------------------------------
-# AES-256-GCM
-# --------------------------------------------------------------------------
 
 
 def test_un_texte_chiffre_puis_dechiffre_est_inchange():
@@ -38,8 +28,6 @@ def test_le_chiffre_ne_laisse_pas_voir_le_clair():
 
 
 def test_deux_chiffrements_du_meme_texte_different():
-    """Le nonce change a chaque appel : sans cela, on verrait quelles lignes
-    de la base portent la meme valeur."""
     cle = crypto_core.generer_cle_aes()
 
     assert crypto_core.chiffrer("meme texte", cle) != crypto_core.chiffrer("meme texte", cle)
@@ -68,9 +56,6 @@ def test_une_cle_de_mauvaise_taille_est_refusee():
         crypto_core.chiffrer("secret", base64.b64encode(b"trop court").decode())
 
 
-# --------------------------------------------------------------------------
-# RSA-OAEP
-# --------------------------------------------------------------------------
 
 
 def test_une_cle_aes_survit_a_l_enveloppe():
@@ -92,9 +77,6 @@ def test_une_autre_cle_privee_n_ouvre_pas_l_enveloppe():
         crypto_core.ouvre_enveloppe(enveloppe, crypto_core.generer_paire_rsa()["privee"])
 
 
-# --------------------------------------------------------------------------
-# RSA-PSS
-# --------------------------------------------------------------------------
 
 
 def test_une_signature_valide_est_reconnue():
@@ -128,9 +110,6 @@ def test_un_algorithme_inconnu_est_refuse():
         crypto_core.verifier("message", "algo-maison:AAAA", paire["publique"])
 
 
-# --------------------------------------------------------------------------
-# HMAC et Merkle
-# --------------------------------------------------------------------------
 
 
 def test_l_empreinte_est_stable_et_depend_de_la_cle():

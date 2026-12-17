@@ -8,14 +8,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Enregistrement d'un soin.
- *
- * La regle la plus utile ici est la derniere : si le produit administre
- * impose un delai d'attente, on refuse un delai saisi plus court. Laisser
- * passer un delai raccourci ferait livrer du lait sous antibiotique en toute
- * bonne foi, avec une trace montrant que l'application l'avait accepte.
- */
 class TraitementRequest extends FormRequest
 {
     public function authorize(): bool
@@ -23,9 +15,6 @@ class TraitementRequest extends FormRequest
         return $this->user()->can('create', Traitement::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $exploitation = $this->user()->exploitation_id;
@@ -78,9 +67,6 @@ class TraitementRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

@@ -11,9 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Acheteurs du lait : laiteries, collecteurs, particuliers.
- */
 class ClientController extends Controller
 {
     public function __construct(private readonly ServiceAudit $audit) {}
@@ -26,8 +23,7 @@ class ClientController extends Controller
 
         $clients = Client::query()
             ->withCount('recettes')
-            // Le telephone est chiffre en base : il ne peut pas servir de
-            // critere de recherche SQL, seul le nom est interrogeable.
+
             ->when($recherche !== '', fn ($q) => $q->where('nom', 'like', '%'.$recherche.'%'))
             ->when($request->string('type')->toString(), fn ($q, $type) => $q->where('type', $type))
             ->when($request->boolean('actifs_seulement'), fn ($q) => $q->where('actif', true))
@@ -60,21 +56,14 @@ class ClientController extends Controller
 
         $client->update($donnees);
 
-        // Le journal ne recoit que les champs non sensibles : le telephone
-        // d'un acheteur n'a pas a etre recopie en clair dans l'audit.
         $this->audit->journaliser('modification', $client, null, array_diff_key($donnees, ['telephone' => null]));
 
         return new ClientResource($client);
     }
 
-    /**
-     * Un client qui a deja achete n'est pas supprime : ses bons de livraison
-     * signes doivent rester verifiables. On le rend inactif.
-     */
     public function destroy(Client $client): JsonResponse
     {
         $this->authorize('delete', $client);
-
         if ($client->recettes()->exists()) {
             return response()->json([
                 'message' => 'Ce client a un historique de ventes. Desactivez-le plutot que de le supprimer.',

@@ -38,6 +38,3 @@ Thumbs.db
 __pycache__/
 .pytest_cache/
 /crypto/.venv
-
-# Modeles entraines : regenerables par services/ml/entrainer.py
-/services/ml/modeles

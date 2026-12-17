@@ -3,17 +3,10 @@
 namespace Database\Factories;
 
 use App\Models\Exploitation;
-use App\Models\UniteProduction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<UniteProduction>
- */
 class UniteProductionFactory extends Factory
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $type = fake()->randomElement(['etable', 'paturage', 'nurserie', 'salle_traite', 'autre']);

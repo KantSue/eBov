@@ -9,13 +9,6 @@ use App\Services\ServiceTraitement;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Notification;
 
-/**
- * Diffuse l'avertissement sur le delai d'attente du lait.
- *
- * Les trayeurs sont ici dans la liste, contrairement a l'alerte de stock :
- * ce sont eux qui tiennent le seau a cinq heures du matin, et l'information
- * ne leur sert a rien si elle s'arrete au bureau du gerant.
- */
 class AvertirDuDelaiAttente implements ShouldQueue
 {
     public function __construct(private readonly ServiceTraitement $traitements) {}
@@ -40,8 +33,7 @@ class AvertirDuDelaiAttente implements ShouldQueue
 
         Notification::send($destinataires, new AlerteDelaiAttente(
             $traitement,
-            // Traites deja saisies dans la periode : du lait peut etre deja
-            // parti, et l'alerte devient alors urgente.
+
             $this->traitements->productionsARisque($traitement)->count(),
         ));
     }

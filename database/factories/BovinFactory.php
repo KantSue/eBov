@@ -2,22 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\Bovin;
 use App\Models\UniteProduction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<Bovin>
- */
 class BovinFactory extends Factory
 {
-    /** Races presentes dans les elevages laitiers malgaches. */
     public const RACES = ['Pie Rouge Norvegienne', 'Holstein', 'Montbeliarde', 'Zebu malgache', 'Croisee'];
 
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $naissance = Carbon::parse(fake()->dateTimeBetween('-9 years', '-3 years'));
@@ -38,10 +30,6 @@ class BovinFactory extends Factory
         ];
     }
 
-    /**
-     * Vache en lactation a un stade donne : c'est le jour depuis le velage
-     * qui commande la courbe de lactation, donc la production attendue.
-     */
     public function enLactationDepuis(int $jours): static
     {
         return $this->state([

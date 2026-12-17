@@ -11,13 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Charges de l'exploitation.
- *
- * Les depenses nees d'un soin ou d'une activite apparaissent ici en lecture
- * mais ne sont pas modifiables : c'est la policy qui le refuse, pour que les
- * chiffres techniques et comptables ne divergent jamais.
- */
 class DepenseController extends Controller
 {
     public function __construct(private readonly ServiceAudit $audit) {}

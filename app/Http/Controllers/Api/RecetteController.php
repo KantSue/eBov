@@ -14,9 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 
-/**
- * Ventes et bons de livraison.
- */
 class RecetteController extends Controller
 {
     public function __construct(
@@ -81,10 +78,6 @@ class RecetteController extends Controller
         return response()->json(null, 204);
     }
 
-    /**
-     * Emet et signe la recette : elle devient un bon de livraison
-     * verifiable, et n'est plus modifiable.
-     */
     public function emettre(Recette $recette): RecetteResource
     {
         $this->authorize('emettre', $recette);

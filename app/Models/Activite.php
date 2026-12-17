@@ -3,33 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToExploitation;
-use Database\Factories\ActiviteFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
-/**
- * Operation technique realisee pendant une campagne.
- *
- * Une seule table couvre l'alimentation, la vaccination, la reproduction,
- * les pesees et l'entretien : le type les distingue et valeur_numerique
- * porte la mesure associee. C'est cette table qui sert de terrain a la
- * recherche multicritere exigee par le cahier des charges.
- *
- * @property int $id
- * @property int $exploitation_id
- * @property int $campagne_id
- * @property int|null $bovin_id
- * @property string $type
- * @property Carbon $date
- * @property string $cout
- */
 class Activite extends Model
 {
-    /** @use HasFactory<ActiviteFactory> */
     use BelongsToExploitation, HasFactory;
 
     public const TYPES = [
@@ -46,7 +27,6 @@ class Activite extends Model
         'autre',
     ];
 
-    /** Types qui concernent forcement un animal precis. */
     public const TYPES_INDIVIDUELS = [
         'vaccination',
         'chaleur',
@@ -61,11 +41,13 @@ class Activite extends Model
         'exploitation_id',
         'campagne_id',
         'bovin_id',
+        'intrant_id',
         'user_id',
         'type',
         'date',
         'description',
         'valeur_numerique',
+        'quantite',
         'cout',
     ];
 
@@ -74,17 +56,16 @@ class Activite extends Model
         return [
             'date' => 'date',
             'valeur_numerique' => 'decimal:2',
+            'quantite' => 'decimal:2',
             'cout' => 'decimal:2',
         ];
     }
 
-    /**
-     * Filtre multicritere des activites : c'est le point d'entree de la
-     * recherche, du tri et de la pagination cote API.
-     *
-     * @param  Builder<Activite>  $query
-     * @param  array<string, mixed>  $filtres
-     */
+    public function estAlimentation(): bool
+    {
+        return $this->type === 'alimentation';
+    }
+
     public function scopeFiltre(Builder $query, array $filtres): void
     {
         $query
@@ -118,6 +99,16 @@ class Activite extends Model
     public function responsable(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function intrant(): BelongsTo
+    {
+        return $this->belongsTo(Intrant::class);
+    }
+
+    public function partsAlimentation(): HasMany
+    {
+        return $this->hasMany(PartAlimentation::class);
     }
 
     public function mouvementsStock(): HasMany

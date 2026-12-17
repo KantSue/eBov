@@ -5,14 +5,6 @@ namespace App\Console\Commands;
 use App\Services\Crypto\Chiffrement;
 use Illuminate\Console\Command;
 
-/**
- * Cree la paire RSA maitre de l'application, celle qui enferme la cle AES
- * de chaque exploitation. A lancer une fois, juste apres l'installation.
- *
- * Perdre la cle privee maitre rend toutes les colonnes chiffrees
- * definitivement illisibles : la commande refuse donc d'ecraser une paire
- * existante sans --force.
- */
 class GenererClesMaitres extends Command
 {
     protected $signature = 'ebov:cles-maitres {--force : Remplacer une paire existante}';
@@ -42,7 +34,6 @@ class GenererClesMaitres extends Command
         file_put_contents($cheminPrivee, $paire['privee']);
         file_put_contents($cheminPublique, $paire['publique']);
 
-        // Sans effet sur Windows, mais indispensable en production Linux.
         @chmod($cheminPrivee, 0600);
         @chmod($cheminPublique, 0644);
 

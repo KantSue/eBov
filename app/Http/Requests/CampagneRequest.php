@@ -17,9 +17,6 @@ class CampagneRequest extends FormRequest
             : $this->user()->can('create', Campagne::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
@@ -31,17 +28,13 @@ class CampagneRequest extends FormRequest
             'nom' => ['required', 'string', 'max:150'],
             'type_production' => ['required', Rule::in(['lait', 'viande', 'mixte'])],
             'date_debut' => ['required', 'date'],
-            // Une campagne qui finirait avant d'avoir commence n'aurait
-            // aucun sens, et fausserait tous les calculs de duree.
+
             'date_fin_prevue' => ['required', 'date', 'after:date_debut'],
             'statut' => ['required', Rule::in(['planifiee', 'en_cours', 'cloturee', 'annulee'])],
             'objectif_litres' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

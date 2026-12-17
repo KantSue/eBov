@@ -12,16 +12,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
-/**
- * Regle metier : le lait d'une vache sous delai d'attente n'est pas
- * collectable.
- *
- * C'est la regle de securite sanitaire du projet, et elle ne peut pas
- * reposer sur la vigilance du trayeur : livrer du lait contenant des
- * residus d'antibiotique fait refuser toute la citerne de la laiterie, pas
- * seulement les litres de la vache concernee. La saisie doit donc ecarter
- * le lait d'elle-meme.
- */
 class DelaiAttenteLaitTest extends TestCase
 {
     use RefreshDatabase;
@@ -29,7 +19,6 @@ class DelaiAttenteLaitTest extends TestCase
     public function test_le_lait_est_ecarte_pendant_le_delai_d_attente(): void
     {
         ['exploitation' => $exploitation, 'campagne' => $campagne, 'unite' => $unite] = $this->exploitationComplete();
-
         $veterinaire = $this->membre($exploitation, 'veterinaire');
         Auth::login($veterinaire);
 
@@ -98,11 +87,6 @@ class DelaiAttenteLaitTest extends TestCase
         $this->assertNull($production->motif_ecart);
     }
 
-    /**
-     * Le volume collectable est le chiffre que l'eleveur annonce a la
-     * laiterie : le lait ecarte doit en etre absent, sinon la regle ne sert
-     * a rien en pratique.
-     */
     public function test_le_volume_collectable_exclut_le_lait_ecarte(): void
     {
         ['exploitation' => $exploitation, 'campagne' => $campagne, 'unite' => $unite] = $this->exploitationComplete();
@@ -114,7 +98,6 @@ class DelaiAttenteLaitTest extends TestCase
             'exploitation_id' => $exploitation->id,
             'unite_production_id' => $unite->id,
         ]);
-
         $traitee = Bovin::factory()->enLactationDepuis(80)->create([
             'exploitation_id' => $exploitation->id,
             'unite_production_id' => $unite->id,

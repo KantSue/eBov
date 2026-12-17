@@ -5,13 +5,6 @@ namespace App\Policies;
 use App\Models\Campagne;
 use App\Models\User;
 
-/**
- * Cycles de production.
- *
- * Une campagne cloturee ne se rouvre pas : ses resultats ont pu servir de
- * base a une comparaison ou a une declaration, les rejouer apres coup
- * rendrait ces chiffres incertains.
- */
 class CampagnePolicy extends PolicyBase
 {
     private const GESTIONNAIRES = ['gerant', 'responsable_elevage'];
@@ -43,7 +36,6 @@ class CampagnePolicy extends PolicyBase
             && $this->autorise($utilisateur, $campagne, self::GESTIONNAIRES);
     }
 
-    /** Supprimable seulement tant qu'elle n'a rien enregistre. */
     public function delete(User $utilisateur, Campagne $campagne): bool
     {
         return $this->autorise($utilisateur, $campagne, ['gerant'])
@@ -51,7 +43,6 @@ class CampagnePolicy extends PolicyBase
             && ! $campagne->activites()->exists();
     }
 
-    /** Les montants d'une campagne ne regardent pas tous les roles. */
     public function voirResultatsFinanciers(User $utilisateur, Campagne $campagne): bool
     {
         return $this->autorise($utilisateur, $campagne, User::ROLES_FINANCIERS);

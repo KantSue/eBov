@@ -7,9 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Creation ou correction d'une activite technique.
- */
 class ActiviteRequest extends FormRequest
 {
     public function authorize(): bool
@@ -21,9 +18,6 @@ class ActiviteRequest extends FormRequest
             : $this->user()->can('create', Activite::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $exploitation = $this->user()->exploitation_id;
@@ -42,6 +36,33 @@ class ActiviteRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'valeur_numerique' => ['nullable', 'numeric'],
             'cout' => ['nullable', 'numeric', 'min:0'],
+
+            'intrant_id' => [
+                'nullable',
+                'prohibited_unless:type,alimentation',
+                'required_with:quantite',
+                Rule::exists('intrants', 'id')
+                    ->where('exploitation_id', $exploitation)
+                    ->where('categorie', 'aliment'),
+            ],
+            'quantite' => [
+                'nullable',
+                'prohibited_unless:type,alimentation',
+                'required_with:intrant_id',
+                'numeric',
+                'gt:0',
+            ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'intrant_id.exists' => 'Choisissez un aliment en stock dans votre exploitation.',
+            'intrant_id.prohibited_unless' => 'Un aliment ne se renseigne que sur une distribution d\'aliment.',
+            'quantite.prohibited_unless' => 'Une quantite d\'aliment ne se renseigne que sur une distribution d\'aliment.',
+            'intrant_id.required_with' => 'Indiquez l\'aliment distribue.',
+            'quantite.required_with' => 'Indiquez la quantite distribuee.',
         ];
     }
 
@@ -49,8 +70,7 @@ class ActiviteRequest extends FormRequest
     {
         return [
             function (Validator $validateur): void {
-                // Une vaccination ou une pesee sans animal ne veut rien
-                // dire : la saisie serait perdue dans le journal.
+
                 if (in_array($this->input('type'), Activite::TYPES_INDIVIDUELS, true)
                     && $this->input('bovin_id') === null) {
                     $validateur->errors()->add(

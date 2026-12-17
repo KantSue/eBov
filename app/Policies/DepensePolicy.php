@@ -5,14 +5,6 @@ namespace App\Policies;
 use App\Models\Depense;
 use App\Models\User;
 
-/**
- * Charges de l'exploitation.
- *
- * Une depense generee automatiquement par un traitement ou une activite
- * n'est pas modifiable a la main : elle reflete une operation technique
- * reelle, et la corriger ici ferait diverger les deux. On corrige
- * l'operation, la depense suit.
- */
 class DepensePolicy extends PolicyBase
 {
     public function viewAny(User $utilisateur): bool

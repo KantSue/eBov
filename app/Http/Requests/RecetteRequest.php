@@ -7,9 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Creation ou correction d'une recette.
- */
 class RecetteRequest extends FormRequest
 {
     public function authorize(): bool
@@ -21,9 +18,6 @@ class RecetteRequest extends FormRequest
             : $this->user()->can('create', Recette::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $exploitation = $this->user()->exploitation_id;
@@ -53,8 +47,7 @@ class RecetteRequest extends FormRequest
     {
         return [
             function (Validator $validateur): void {
-                // Une vente de lait sert de bon de livraison : sans volume
-                // ni prix, le document signe ne prouverait rien d'utile.
+
                 if ($this->input('type') === 'lait') {
                     foreach (['quantite', 'prix_unitaire'] as $champ) {
                         if ($this->input($champ) === null) {

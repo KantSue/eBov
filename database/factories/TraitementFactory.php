@@ -5,23 +5,12 @@ namespace Database\Factories;
 use App\Models\Bovin;
 use App\Models\Campagne;
 use App\Models\Intrant;
-use App\Models\Traitement;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<Traitement>
- */
 class TraitementFactory extends Factory
 {
-    /**
-     * Le diagnostic est chiffre a l'enregistrement : il faut donc que
-     * l'exploitation ait son trousseau, ce que la factory d'exploitation
-     * garantit.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $date = Carbon::today()->subDays(fake()->numberBetween(0, 20));
@@ -43,10 +32,6 @@ class TraitementFactory extends Factory
         ];
     }
 
-    /**
-     * Soin dont le delai d'attente court encore aujourd'hui : c'est l'etat
-     * qui doit faire ecarter le lait.
-     */
     public function delaiEnCours(int $jours = 4): static
     {
         $date = Carbon::today();
@@ -58,7 +43,6 @@ class TraitementFactory extends Factory
         ]);
     }
 
-    /** Soin dont le delai est termine : le lait redevient collectable. */
     public function delaiTermine(): static
     {
         $date = Carbon::today()->subDays(30);

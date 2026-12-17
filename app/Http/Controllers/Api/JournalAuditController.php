@@ -8,12 +8,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/**
- * Piste d'audit, en lecture seule.
- *
- * Aucune methode d'ecriture n'est exposee, et la policy refuse de toute
- * facon create, update et delete, y compris au super-admin.
- */
 class JournalAuditController extends Controller
 {
     public function index(Request $request): JsonResponse
@@ -66,9 +60,6 @@ class JournalAuditController extends Controller
         ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     private function presenter(JournalAudit $ligne): array
     {
         return [

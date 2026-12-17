@@ -8,20 +8,10 @@ use App\Services\ServiceFinance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Synthese economique de l'exploitation.
- *
- * Toutes les routes exigent un role financier : la policy des depenses sert
- * de reference, puisque c'est elle qui decide qui a le droit de voir
- * l'argent de l'exploitation.
- */
 class FinanceController extends Controller
 {
     public function __construct(private readonly ServiceFinance $finance) {}
 
-    /**
-     * Recettes, charges et marge sur une periode.
-     */
     public function marge(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Depense::class);
@@ -33,9 +23,6 @@ class FinanceController extends Controller
         ));
     }
 
-    /**
-     * Repartition des charges par categorie : ou part l'argent.
-     */
     public function depenses(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Depense::class);
@@ -49,9 +36,26 @@ class FinanceController extends Controller
         ]);
     }
 
-    /**
-     * Campagnes classees par marge : lesquelles ont rapporte.
-     */
+    public function alimentation(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Depense::class);
+
+        $request->validate([
+            'depuis' => ['nullable', 'date'],
+            'jusqua' => ['nullable', 'date', 'after_or_equal:depuis'],
+            'campagne_id' => ['nullable', 'integer'],
+        ]);
+
+        return response()->json($this->finance->coutAlimentaireParAnimal(
+            (int) $request->user()->exploitation_id,
+            [
+                'depuis' => $request->date('depuis')?->toDateString(),
+                'jusqua' => $request->date('jusqua')?->toDateString(),
+                'campagne_id' => $request->integer('campagne_id') ?: null,
+            ],
+        ));
+    }
+
     public function classement(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Depense::class);

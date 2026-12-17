@@ -2,22 +2,11 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Production;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin Production
- */
 class ProductionResource extends JsonResource
 {
-    /**
-     * L'empreinte et son maillon precedent sont exposes a la demande : ils
-     * ne servent a rien dans l'interface courante, mais permettent a un
-     * verificateur externe de refaire le calcul sans acces a la base.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [

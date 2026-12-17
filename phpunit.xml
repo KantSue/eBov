@@ -40,6 +40,5 @@
         -->
         <env name="EBOV_CRYPTO_PILOTE" value="local"/>
         <env name="EBOV_TAILLE_RSA" value="1024"/>
-        <env name="EBOV_ML_ACTIF" value="false"/>
     </php>
 </phpunit>

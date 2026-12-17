@@ -15,13 +15,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Inscription, connexion et deconnexion.
- *
- * L'API est consommee par Angular : l'authentification se fait par jeton
- * Sanctum plutot que par session, ce qui evite d'avoir a partager un cookie
- * entre deux origines.
- */
 class AuthController extends Controller
 {
     public function __construct(
@@ -29,9 +22,6 @@ class AuthController extends Controller
         private readonly ServiceAudit $audit,
     ) {}
 
-    /**
-     * Cree une exploitation et son gerant.
-     */
     public function register(InscriptionRequest $request): JsonResponse
     {
         $gerant = $this->inscription->inscrire($request->validated());
@@ -42,17 +32,6 @@ class AuthController extends Controller
         ], 201);
     }
 
-    /**
-     * Connexion.
-     *
-     * La limitation a cinq essais par minute et par couple adresse/IP freine
-     * les attaques par force brute. Sans elle, un mot de passe faible tombe
-     * en quelques heures.
-     *
-     * Le message d'erreur ne distingue pas « adresse inconnue » de « mot de
-     * passe incorrect » : le preciser permettrait d'enumerer les comptes
-     * existants.
-     */
     public function login(ConnexionRequest $request): JsonResponse
     {
         $cle = 'connexion:'.$request->string('email').'|'.$request->ip();
@@ -63,12 +42,9 @@ class AuthController extends Controller
                     .RateLimiter::availableIn($cle).' secondes.',
             ], 429);
         }
-
         $utilisateur = User::where('email', $request->validated('email'))->first();
-
         if ($utilisateur === null || ! Hash::check($request->validated('password'), $utilisateur->password)) {
             RateLimiter::hit($cle, 60);
-
             throw ValidationException::withMessages([
                 'email' => 'Identifiants incorrects.',
             ]);
@@ -97,18 +73,11 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Profil de l'utilisateur connecte.
-     */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user()->load('exploitation'));
     }
 
-    /**
-     * Deconnexion : seul le jeton courant est revoque, les autres appareils
-     * restent connectes.
-     */
     public function logout(Request $request): JsonResponse
     {
         $this->audit->deconnexion($request->user());

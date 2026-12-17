@@ -3,24 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Intrant;
-use App\Models\MouvementStock;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<MouvementStock>
- */
 class MouvementStockFactory extends Factory
 {
-    /**
-     * Cette factory ecrit une ligne de mouvement, elle ne recalcule pas le
-     * stock : dans l'application, c'est ServiceStock qui tient les deux
-     * ensemble sous verrou. On l'utilise pour poser un historique, pas
-     * pour simuler une entree ou une sortie reelle.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $quantite = fake()->randomFloat(2, 50, 500);

@@ -12,9 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Cycles de production.
- */
 class CampagneController extends Controller
 {
     public function __construct(
@@ -77,14 +74,9 @@ class CampagneController extends Controller
         return response()->json(null, 204);
     }
 
-    /**
-     * Cloture une campagne : elle n'accepte plus de saisie, et ses chiffres
-     * deviennent definitifs.
-     */
     public function cloturer(Campagne $campagne): CampagneResource
     {
         $this->authorize('cloturer', $campagne);
-
         $campagne->update([
             'statut' => 'cloturee',
             'date_fin_reelle' => now()->toDateString(),
@@ -95,10 +87,6 @@ class CampagneController extends Controller
         return new CampagneResource($campagne);
     }
 
-    /**
-     * Resultats d'une campagne, avec le cout de revient au litre et la
-     * marge par litre.
-     */
     public function resultats(Campagne $campagne): JsonResponse
     {
         $this->authorize('voirResultatsFinanciers', $campagne);

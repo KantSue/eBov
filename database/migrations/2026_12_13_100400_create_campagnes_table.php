@@ -4,11 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Campagne ou cycle de production : periode de suivi rattachee a une unite
- * de production, par exemple « Lactation etable Nord 2026 ».
- * Elle sert de perimetre de comparaison pour les resultats et les couts.
- */
 return new class extends Migration
 {
     public function up(): void

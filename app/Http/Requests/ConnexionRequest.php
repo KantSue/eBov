@@ -11,16 +11,12 @@ class ConnexionRequest extends FormRequest
         return true;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
             'email' => ['required', 'email:rfc', 'max:150'],
             'password' => ['required', 'string'],
-            // Nom de l'appareil, pour que l'utilisateur puisse revoquer un
-            // jeton precis sans deconnecter tous ses appareils.
+
             'appareil' => ['nullable', 'string', 'max:50'],
         ];
     }

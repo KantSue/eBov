@@ -6,19 +6,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Alertes adressees a l'utilisateur connecte.
- *
- * Chacun ne voit que ses propres notifications : la relation part de
- * l'utilisateur authentifie, il n'y a donc aucun identifiant a faire
- * confiance dans la requete.
- */
 class NotificationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $utilisateur = $request->user();
-
         $requete = $request->boolean('non_lues_seulement')
             ? $utilisateur->unreadNotifications()
             : $utilisateur->notifications();
@@ -44,9 +36,6 @@ class NotificationController extends Controller
         ]);
     }
 
-    /**
-     * Marque une notification comme lue.
-     */
     public function lire(Request $request, string $notification): JsonResponse
     {
         $ligne = $request->user()->notifications()->findOrFail($notification);
@@ -56,9 +45,6 @@ class NotificationController extends Controller
         return response()->json(['message' => 'Notification marquee comme lue.']);
     }
 
-    /**
-     * Marque toutes les notifications comme lues.
-     */
     public function toutLire(Request $request): JsonResponse
     {
         $nombre = $request->user()->unreadNotifications()->count();

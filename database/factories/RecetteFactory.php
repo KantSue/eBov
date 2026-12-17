@@ -4,23 +4,12 @@ namespace Database\Factories;
 
 use App\Models\Campagne;
 use App\Models\Client;
-use App\Models\Recette;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<Recette>
- */
 class RecetteFactory extends Factory
 {
-    /**
-     * Une recette nait en brouillon, sans QR code ni signature : ces deux
-     * elements sont poses par ServiceRecette au moment de l'emission, et
-     * dans cet ordre, puisque le QR code fait partie du document signe.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $quantite = fake()->randomFloat(2, 80, 400);

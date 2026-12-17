@@ -2,18 +2,11 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Bovin;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin Bovin
- */
 class BovinResource extends JsonResource
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
@@ -31,8 +24,7 @@ class BovinResource extends JsonResource
             'unite_production_id' => $this->unite_production_id,
             'unite_production' => new UniteProductionResource($this->whenLoaded('uniteProduction')),
             'mere_id' => $this->mere_id,
-            // Calcule a la demande : la requete coute une sous-requete par
-            // animal, inutile dans une liste de deux cents betes.
+
             'sous_delai_attente' => $this->when(
                 $request->boolean('avec_delai_attente'),
                 fn (): bool => $this->estSousDelaiAttente(),

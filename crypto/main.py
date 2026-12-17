@@ -1,20 +1,3 @@
-"""
-Microservice de cryptographie d'eBov.
-
-Il expose les primitives de crypto_core en HTTP pour que Laravel les
-utilise. Le service est volontairement sans etat et sans base : il ne
-conserve aucune cle, il calcule et renvoie. Les cles vivent dans la base
-Laravel, enveloppees ; elles ne transitent ici que le temps d'un appel.
-
-Lancement :
-
-    uvicorn main:app --host 127.0.0.1 --port 8001
-
-Le service ne doit jamais etre expose publiquement : il accepte de
-dechiffrer et de signer tout ce qu'on lui presente avec la bonne cle. Il
-s'ecoute donc sur la boucle locale, et un jeton partage peut etre exige par
-la variable EBOV_CRYPTO_JETON.
-"""
 
 from __future__ import annotations
 
@@ -36,12 +19,7 @@ JETON_ATTENDU = os.environ.get("EBOV_CRYPTO_JETON")
 
 
 def verifier_jeton(authorization: str | None = Header(default=None)) -> None:
-    """Controle du jeton partage, quand il est configure.
-
-    La comparaison passe par compare_digest : comparer deux chaines avec ==
-    s'arrete au premier octet different, et ce temps de reponse suffit a
-    deviner le jeton octet par octet.
-    """
+  
     if JETON_ATTENDU is None:
         return
 
@@ -50,10 +28,6 @@ def verifier_jeton(authorization: str | None = Header(default=None)) -> None:
     if not secrets.compare_digest(presente, JETON_ATTENDU):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Jeton de service invalide.")
 
-
-# --------------------------------------------------------------------------
-# Corps de requete
-# --------------------------------------------------------------------------
 
 
 class DemandeChiffrement(BaseModel):
@@ -100,14 +74,10 @@ class DemandePaireRsa(BaseModel):
     taille: int = 2048
 
 
-# --------------------------------------------------------------------------
-# Routes
-# --------------------------------------------------------------------------
 
 
 @app.get("/sante")
 def sante() -> dict[str, str]:
-    """Verifie que le service repond, sans rien reveler de plus."""
     return {"statut": "ok", "service": "crypto"}
 
 
@@ -132,7 +102,6 @@ def route_dechiffrer(demande: DemandeDechiffrement) -> dict[str, str]:
     try:
         return {"clair": crypto_core.dechiffrer(demande.message, demande.cle)}
     except crypto_core.DonneeAlteree as erreur:
-        # 422 : Laravel traduit ce code en « donnee alteree ».
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(erreur)) from erreur
 
 
@@ -174,8 +143,6 @@ def route_merkle(demande: DemandeMerkle) -> dict[str, str | int]:
 
 @app.exception_handler(crypto_core.ErreurCrypto)
 def gerer_erreur_crypto(_request, exception: crypto_core.ErreurCrypto):
-    """Les echecs cryptographiques ne detaillent pas leur cause : une erreur
-    bavarde renseigne un attaquant sur ce qui a echoue."""
     from fastapi.responses import JSONResponse
 
     return JSONResponse(status_code=400, content={"erreur": str(exception)})

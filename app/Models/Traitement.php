@@ -5,33 +5,13 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToExploitation;
 use App\Models\Concerns\ChaineHmac;
 use App\Models\Concerns\ChiffreAttributs;
-use Database\Factories\TraitementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
-/**
- * Module specialise : soin administre a un animal.
- *
- * Ce modele cumule les trois protections du projet :
- *  - le diagnostic du veterinaire est chiffre (confidentialite medicale) ;
- *  - la ligne est chainee en HMAC (impossible de retoucher un soin apres
- *    coup pour faire disparaitre un delai d'attente) ;
- *  - fin_delai_attente porte la contrainte metier qui ecarte le lait.
- *
- * @property int $id
- * @property int $exploitation_id
- * @property int $bovin_id
- * @property Carbon $date
- * @property string|null $diagnostic
- * @property int $delai_attente_jours
- * @property Carbon|null $fin_delai_attente
- */
 class Traitement extends Model
 {
-    /** @use HasFactory<TraitementFactory> */
     use BelongsToExploitation, ChaineHmac, ChiffreAttributs, HasFactory;
 
     protected $fillable = [
@@ -59,25 +39,11 @@ class Traitement extends Model
         ];
     }
 
-    /**
-     * Le diagnostic reste confidentiel : il ne quitte la base que vers un
-     * veterinaire ou un gerant, via TraitementResource.
-     *
-     * @return list<string>
-     */
     public static function colonnesChiffrees(): array
     {
         return ['diagnostic'];
     }
 
-    /**
-     * Ce qui est scelle. Le diagnostic n'y figure pas : il est deja chiffre,
-     * et l'inclure obligerait a le dechiffrer a chaque verification de
-     * chaine. On scelle en revanche la date de fin de delai d'attente, qui
-     * est precisement ce qu'un fraudeur voudrait raccourcir.
-     *
-     * @return array<string, mixed>
-     */
     public function donneesAChainer(): array
     {
         return [

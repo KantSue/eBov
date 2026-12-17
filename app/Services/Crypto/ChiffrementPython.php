@@ -8,24 +8,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use SensitiveParameter;
 
-/**
- * Implementation de reference : toutes les primitives sont calculees par le
- * microservice FastAPI ecrit en Python, avec la bibliotheque « cryptography ».
- *
- * Laravel ne fait ici que transporter des messages. Aucune cle en clair
- * n'est persistee cote PHP : la cle AES d'une exploitation ne circule que le
- * temps d'un appel, et la cle privee RSA reste chiffree partout ailleurs.
- *
- * Les signatures produites par ce pilote sont des RSA-PSS SHA-256, marquees
- * « rsa-pss-sha256: » pour que la verification sache quoi appliquer.
- */
 class ChiffrementPython implements Chiffrement
 {
-    /**
-     * Routes ou un 422 signifie « donnee alteree » et non « requete mal
-     * formee » : ce sont les seules ou le service peut echouer a cause du
-     * contenu plutot qu'a cause de l'appel.
-     */
     private const ROUTES_DECHIFFREMENT = ['/dechiffrer', '/enveloppe/ouvrir'];
 
     public function __construct(
@@ -100,16 +84,12 @@ class ChiffrementPython implements Chiffrement
         return $this->appeler('/merkle', ['empreintes' => array_values($empreintes)])['racine'];
     }
 
-    /**
-     * @param  array<string, mixed>  $corps
-     * @return array<string, mixed>
-     */
     private function appeler(string $chemin, array $corps = []): array
     {
         try {
             $reponse = $this->requete()->post($this->url.$chemin, $corps);
         } catch (ConnectionException $e) {
-            // On journalise sans le corps : il contient des cles.
+
             Log::error('Service de cryptographie injoignable', ['chemin' => $chemin]);
 
             throw ErreurCrypto::serviceIndisponible($e->getMessage());
@@ -118,7 +98,6 @@ class ChiffrementPython implements Chiffrement
         if ($reponse->status() === 422 && in_array($chemin, self::ROUTES_DECHIFFREMENT, true)) {
             throw ErreurCrypto::dechiffrementImpossible();
         }
-
         if ($reponse->failed()) {
             Log::error('Service de cryptographie en erreur', [
                 'chemin' => $chemin,
@@ -128,7 +107,6 @@ class ChiffrementPython implements Chiffrement
             throw ErreurCrypto::serviceIndisponible('statut HTTP '.$reponse->status());
         }
 
-        /** @var array<string, mixed> $donnees */
         $donnees = $reponse->json();
 
         return $donnees;

@@ -56,3 +56,9 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 1. le service crypto, en premier
+cd backend/crypto && python -m uvicorn main:app --host 127.0.0.1 --port 8001
+# 2. l'API
+cd backend && php artisan serve
+# 3. l'interface
+cd frontend-ebov && npm start

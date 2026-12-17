@@ -4,31 +4,13 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToExploitation;
 use App\Models\Concerns\ChaineHmac;
-use Database\Factories\ProductionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
-/**
- * Une traite : la donnee la plus sensible du projet.
- *
- * C'est sur elle que reposent la paie du trayeur, la facturation de la
- * laiterie et les previsions. Elle est donc chainee en HMAC ligne a ligne,
- * puis scellee chaque nuit par une racine de Merkle signee.
- *
- * @property int $id
- * @property int $exploitation_id
- * @property int $bovin_id
- * @property Carbon $date
- * @property string $moment
- * @property string $litres
- * @property bool $lait_ecarte
- */
 class Production extends Model
 {
-    /** @use HasFactory<ProductionFactory> */
     use BelongsToExploitation, ChaineHmac, HasFactory;
 
     protected $fillable = [
@@ -57,26 +39,11 @@ class Production extends Model
         ];
     }
 
-    /**
-     * Lait reellement collectable.
-     *
-     * Deux exclusions, pour deux raisons differentes : le lait ecarte reste
-     * trace pour l'historique de l'animal mais n'est pas livrable, et une
-     * traite annulee est une erreur de saisie qui n'a jamais eu lieu. Dans
-     * les deux cas la ligne demeure, puisqu'elle est scellee.
-     *
-     * @param  Builder<Production>  $query
-     */
     public function scopeCollectable(Builder $query): void
     {
         $query->where('lait_ecarte', false)->whereNull('annulee_le');
     }
 
-    /**
-     * Traites qui comptent encore, lait ecarte compris.
-     *
-     * @param  Builder<Production>  $query
-     */
     public function scopeNonAnnulees(Builder $query): void
     {
         $query->whereNull('annulee_le');
@@ -87,21 +54,11 @@ class Production extends Model
         return $this->annulee_le !== null;
     }
 
-    /**
-     * @param  Builder<Production>  $query
-     */
     public function scopeDuJour(Builder $query, string $date): void
     {
         $query->whereDate('date', $date);
     }
 
-    /**
-     * Ce qui est scelle : tout ce qui determine le volume et son origine.
-     * Changer les litres, la date, l'animal ou le fait d'ecarter le lait
-     * invalide l'empreinte, donc toute la suite de la chaine.
-     *
-     * @return array<string, mixed>
-     */
     public function donneesAChainer(): array
     {
         return [

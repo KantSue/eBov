@@ -17,9 +17,6 @@ class ClientRequest extends FormRequest
             : $this->user()->can('create', Client::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [

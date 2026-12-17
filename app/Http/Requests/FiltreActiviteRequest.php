@@ -6,17 +6,6 @@ use App\Models\Activite;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Recherche, filtres, tri et pagination du journal des activites.
- *
- * Les colonnes de tri sont enumerees plutot que reprises telles quelles :
- * passer directement une chaine de l'utilisateur a orderBy() permettrait
- * d'injecter du SQL, et de toute facon trier sur une colonne chiffree
- * n'aurait aucun sens.
- *
- * La taille de page est bornee : sans plafond, un appel avec par_page=100000
- * suffirait a mettre le serveur a genoux.
- */
 class FiltreActiviteRequest extends FormRequest
 {
     public const TRIS_AUTORISES = ['date', 'type', 'cout', 'created_at'];
@@ -30,9 +19,6 @@ class FiltreActiviteRequest extends FormRequest
         return $this->user()->can('viewAny', Activite::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $exploitation = $this->user()->exploitation_id;
@@ -64,11 +50,6 @@ class FiltreActiviteRequest extends FormRequest
         ];
     }
 
-    /**
-     * Filtres prets a passer au scope du modele.
-     *
-     * @return array<string, mixed>
-     */
     public function filtres(): array
     {
         return $this->safe()->only([
@@ -98,9 +79,6 @@ class FiltreActiviteRequest extends FormRequest
         return (int) $this->input('par_page', self::PAR_PAGE_DEFAUT);
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

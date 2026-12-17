@@ -10,13 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Controle des preuves d'integrite.
- *
- * C'est la contrepartie visible du travail de cryptographie : sans un
- * endroit pour le verifier, un chainage ne prouve rien. L'acces est
- * reserve au gerant, comme la piste d'audit qu'il permet de controler.
- */
 class IntegriteController extends Controller
 {
     public function __construct(
@@ -24,9 +17,6 @@ class IntegriteController extends Controller
         private readonly ServiceMerkle $merkle,
     ) {}
 
-    /**
-     * Etat des quatre chaines de l'exploitation.
-     */
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', JournalAudit::class);
@@ -40,9 +30,6 @@ class IntegriteController extends Controller
         ]);
     }
 
-    /**
-     * Detail d'une chaine : productions, traitements, recettes ou journal.
-     */
     public function chaine(Request $request, string $chaine): JsonResponse
     {
         $this->authorize('viewAny', JournalAudit::class);
@@ -61,10 +48,6 @@ class IntegriteController extends Controller
         ]);
     }
 
-    /**
-     * Verifie la racine de Merkle d'une journee de traite : la signature de
-     * la racine, puis la recomposition de l'arbre a partir des traites.
-     */
     public function journee(Request $request, string $date): JsonResponse
     {
         $this->authorize('viewAny', JournalAudit::class);
@@ -76,11 +59,6 @@ class IntegriteController extends Controller
         );
     }
 
-    /**
-     * Scelle une journee a la demande. La tache nocturne le fait seule
-     * chaque nuit ; cette route sert aux rattrapages, et reste rejouable
-     * puisque le service remplace la racine du jour au lieu d'en ajouter.
-     */
     public function sceller(Request $request): JsonResponse
     {
         $this->authorize('viewAny', JournalAudit::class);

@@ -2,19 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Models\Campagne;
 use App\Models\UniteProduction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<Campagne>
- */
 class CampagneFactory extends Factory
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $debut = Carbon::parse(fake()->dateTimeBetween('-10 months', '-1 month'));

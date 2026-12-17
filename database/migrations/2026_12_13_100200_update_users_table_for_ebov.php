@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Adapte la table users de Laravel aux besoins du SaaS :
- * rattachement a une exploitation, role metier et telephone chiffre.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -26,13 +22,13 @@ return new class extends Migration
         });
 
         Schema::table('users', function (Blueprint $table) {
-            // nullable : le super-admin n'appartient a aucune exploitation
+
             $table->foreignId('exploitation_id')
                 ->nullable()
                 ->after('id')
                 ->constrained('exploitations')
                 ->cascadeOnDelete();
-            $table->text('telephone')->nullable()->after('password');  // chiffre AES-256-GCM
+            $table->text('telephone')->nullable()->after('password');
             $table->enum('role', [
                 'super_admin',
                 'gerant',

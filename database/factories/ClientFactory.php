@@ -2,18 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Client;
 use App\Models\Exploitation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Client>
- */
 class ClientFactory extends Factory
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [

@@ -12,13 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Comptes de l'exploitation.
- *
- * Un salarie n'est jamais supprime : ses traites, ses soins et ses
- * activites portent son nom et doivent rester attribuables. On le
- * desactive, ce qui lui ferme la session sans effacer son passage.
- */
 class EquipeController extends Controller
 {
     public function __construct(private readonly ServiceAudit $audit) {}
@@ -57,8 +50,6 @@ class EquipeController extends Controller
             'actif' => $donnees['actif'] ?? true,
         ]);
 
-        // Le mot de passe et le telephone ne sont pas recopies dans le
-        // journal : le service les expurge, on ne lui envoie que l'utile.
         $this->audit->journaliser('creation', $membre, null, [
             'nom' => $membre->nom,
             'email' => $membre->email,
@@ -75,11 +66,6 @@ class EquipeController extends Controller
         return new UserResource($utilisateur);
     }
 
-    /**
-     * Changer un role ou desactiver un compte sont les deux actes les plus
-     * sensibles de la gestion d'equipe : chacun passe par sa propre
-     * capacite, qui interdit de se les appliquer a soi-meme.
-     */
     public function update(EquipeRequest $request, User $utilisateur): UserResource
     {
         $donnees = $request->validated();
@@ -87,7 +73,6 @@ class EquipeController extends Controller
         if (array_key_exists('role', $donnees) && $donnees['role'] !== $utilisateur->role) {
             $this->authorize('changerRole', $utilisateur);
         }
-
         if (array_key_exists('actif', $donnees) && ! $donnees['actif'] && $utilisateur->actif) {
             $this->authorize('desactiver', $utilisateur);
         }

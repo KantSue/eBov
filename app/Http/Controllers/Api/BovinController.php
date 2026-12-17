@@ -8,14 +8,13 @@ use App\Http\Resources\BovinResource;
 use App\Http\Resources\ProductionResource;
 use App\Http\Resources\TraitementResource;
 use App\Models\Bovin;
+use App\Models\User;
 use App\Services\ServiceAudit;
+use App\Services\ServiceFinance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Fiches du troupeau.
- */
 class BovinController extends Controller
 {
     public function __construct(private readonly ServiceAudit $audit) {}
@@ -70,16 +69,10 @@ class BovinController extends Controller
         return new BovinResource($bovin->load('uniteProduction'));
     }
 
-    /**
-     * Dossier complet d'un animal : sa production recente, ses soins, et
-     * l'etat de son delai d'attente. C'est l'ecran que consulte le
-     * veterinaire avant d'intervenir.
-     */
-    public function dossier(Bovin $bovin): JsonResponse
+    public function dossier(Request $request, Bovin $bovin, ServiceFinance $finance): JsonResponse
     {
         $this->authorize('view', $bovin);
-
-        return response()->json([
+        $dossier = [
             'bovin' => new BovinResource($bovin->load('uniteProduction')),
             'sous_delai_attente' => $bovin->estSousDelaiAttente(),
             'productions_recentes' => ProductionResource::collection(
@@ -91,6 +84,19 @@ class BovinController extends Controller
             'descendants' => BovinResource::collection(
                 $bovin->descendants()->get(['id', 'numero_boucle', 'nom', 'sexe', 'date_naissance', 'statut', 'race', 'unite_production_id', 'rang_lactation']),
             ),
-        ]);
+        ];
+
+        if ($request->user()->aLeRole(User::ROLES_FINANCIERS)) {
+            $cout = $finance->coutAlimentaireParAnimal($bovin->exploitation_id, ['bovin_id' => $bovin->id]);
+
+            $dossier['alimentation'] = $cout['animaux'][0] ?? [
+                'cout' => 0.0,
+                'litres_collectables' => 0.0,
+                'cout_par_litre' => null,
+                'aliments' => [],
+            ];
+        }
+
+        return response()->json($dossier);
     }
 }

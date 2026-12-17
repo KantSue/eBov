@@ -7,21 +7,6 @@ use App\Services\Crypto\GestionCles;
 use App\Services\ServiceRecette;
 use Illuminate\Http\JsonResponse;
 
-/**
- * Verification publique d'un bon de livraison.
- *
- * C'est la seule route de l'API accessible sans compte, et c'est tout
- * l'interet de la signature : la laiterie n'a pas besoin d'un acces a
- * l'application pour verifier un bon. Elle scanne le QR, appelle cette
- * route, et peut meme refaire le calcul elle-meme avec la cle publique.
- *
- * Deux precautions sont prises :
- *  - la reponse ne contient que ce qui figure sur le bon papier. Pas de
- *    nom de client, pas de marge, rien qui renseignerait un concurrent qui
- *    aurait ramasse un QR code ;
- *  - le jeton fait 32 caracteres aleatoires, ce qui rend inutile toute
- *    tentative de le deviner. La route est en plus limitee en debit.
- */
 class VerificationPubliqueController extends Controller
 {
     public function __construct(
@@ -33,7 +18,6 @@ class VerificationPubliqueController extends Controller
     {
         $resultat = $this->recettes->verifierParJeton($jeton);
         $recette = $resultat['recette'];
-
         if ($recette === null) {
             return response()->json([
                 'authentique' => false,
@@ -49,9 +33,7 @@ class VerificationPubliqueController extends Controller
                 ? 'Bon de livraison authentique : il provient bien de cette exploitation et n\'a pas ete modifie.'
                 : 'Attention : ce bon ne peut pas etre authentifie. Ne pas l\'accepter sans verification.',
             'controles' => [
-                // Distinguer les deux echecs est utile : une signature
-                // invalide designe un document retouche, une chaine cassee
-                // designe une base manipulee autour de lui.
+
                 'signature' => $resultat['signature_valide'],
                 'chainage' => $resultat['chaine_valide'],
             ],

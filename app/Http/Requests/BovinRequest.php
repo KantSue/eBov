@@ -7,13 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Fiche d'un animal.
- *
- * Le numero de boucle est unique par exploitation et non globalement : deux
- * elevages peuvent parfaitement utiliser le meme numero, c'est leur systeme
- * d'identification interne.
- */
 class BovinRequest extends FormRequest
 {
     public function authorize(): bool
@@ -25,9 +18,6 @@ class BovinRequest extends FormRequest
             : $this->user()->can('create', Bovin::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $exploitation = $this->user()->exploitation_id;

@@ -7,14 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-/**
- * Creation ou modification d'un compte de l'equipe.
- *
- * Le role super_admin est exclu de la liste autorisee : il appartient a la
- * plateforme, pas a une exploitation. Sans cette exclusion, un gerant
- * pourrait se promouvoir administrateur de toutes les exploitations, ce qui
- * reduirait a neant l'isolation des donnees.
- */
 class EquipeRequest extends FormRequest
 {
     public function authorize(): bool
@@ -26,9 +18,6 @@ class EquipeRequest extends FormRequest
             : $this->user()->can('create', User::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $membre = $this->route('utilisateur');
@@ -51,9 +40,6 @@ class EquipeRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

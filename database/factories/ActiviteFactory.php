@@ -2,28 +2,19 @@
 
 namespace Database\Factories;
 
-use App\Models\Activite;
 use App\Models\Campagne;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Activite>
- */
 class ActiviteFactory extends Factory
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'exploitation_id' => fn (array $attributs) => Campagne::find($attributs['campagne_id'])?->exploitation_id,
             'campagne_id' => Campagne::factory(),
             'bovin_id' => null,
-            // L'auteur par defaut n'est rattache a aucune exploitation : les
-            // tests qui verifient l'isolation passent toujours leur propre
-            // utilisateur, et la colonne est nullable.
+
             'user_id' => User::factory()->state(['role' => 'responsable_elevage']),
             'type' => 'alimentation',
             'date' => fake()->dateTimeBetween('-2 months', 'now'),

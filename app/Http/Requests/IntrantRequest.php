@@ -6,15 +6,6 @@ use App\Models\Intrant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Creation ou modification d'un intrant.
- *
- * quantite_disponible ne figure volontairement pas dans les regles : ce
- * solde n'appartient qu'a StockService, qui le calcule a partir des
- * mouvements. Le laisser modifiable ici offrirait un moyen de faire
- * apparaitre du stock sans trace, ce que tout le reste du module cherche a
- * empecher. Pour corriger un solde, il y a la route d'ajustement.
- */
 class IntrantRequest extends FormRequest
 {
     public function authorize(): bool
@@ -26,9 +17,6 @@ class IntrantRequest extends FormRequest
             : $this->user()->can('create', Intrant::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $intrant = $this->route('intrant');
@@ -49,9 +37,6 @@ class IntrantRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

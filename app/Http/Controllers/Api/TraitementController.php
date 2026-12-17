@@ -13,11 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Module specialise : suivi sanitaire.
- *
- * Comme les traites, les traitements sont immuables : ni update, ni destroy.
- */
 class TraitementController extends Controller
 {
     public function __construct(private readonly ServiceTraitement $traitements) {}
@@ -31,8 +26,7 @@ class TraitementController extends Controller
             ->when($request->integer('bovin_id'), fn ($q, $id) => $q->where('bovin_id', $id))
             ->when($request->date('date_debut'), fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($request->date('date_fin'), fn ($q, $d) => $q->whereDate('date', '<=', $d))
-            // Animaux dont le lait est actuellement ecarte : la question que
-            // se pose l'eleveur au moment de remplir le bidon.
+
             ->when($request->boolean('sous_delai_attente'), fn ($q) => $q
                 ->whereDate('fin_delai_attente', '>=', now()->toDateString()))
             ->latest('date')
@@ -43,21 +37,14 @@ class TraitementController extends Controller
         return TraitementResource::collection($traitements);
     }
 
-    /**
-     * Enregistre un soin : traitement, sortie de stock et depense en une
-     * seule transaction.
-     */
     public function store(TraitementRequest $request): JsonResponse
     {
         $bovin = Bovin::findOrFail($request->validated('bovin_id'));
-
         $traitement = $this->traitements->enregistrer($bovin, $request->validated());
 
         return response()->json([
             'donnees' => new TraitementResource($traitement->load(['bovin', 'intrant'])),
-            // Traites deja saisies dans le delai : ce lait est peut-etre
-            // deja parti chez le collecteur, l'eleveur doit le savoir tout
-            // de suite.
+
             'productions_a_risque' => ProductionResource::collection(
                 $this->traitements->productionsARisque($traitement),
             ),

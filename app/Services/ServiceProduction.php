@@ -11,28 +11,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Saisie des traites.
- *
- * Deux regles metier y sont appliquees avant toute ecriture :
- *
- *  - le lait d'un animal sous delai d'attente est automatiquement ecarte.
- *    Ce n'est pas au trayeur d'y penser a cinq heures du matin : le systeme
- *    connait les soins, il decide. Cocher soi-meme « lait bon » ne sert a
- *    rien, le service ecrase la valeur ;
- *
- *  - une traite est immuable. L'unicite (animal, date, moment) l'impose en
- *    base, et la chaine HMAC la scelle. Corriger une erreur de saisie passe
- *    par une annulation tracee, jamais par une reecriture silencieuse.
- */
 class ServiceProduction
 {
     public function __construct(private readonly ServiceAudit $audit) {}
 
-    /**
-     * @param  array<string, mixed>  $donnees  date, moment, litres,
-     *                                         taux_matiere_grasse, taux_proteine
-     */
     public function enregistrer(Campagne $campagne, Bovin $bovin, array $donnees): Production
     {
         $production = DB::transaction(function () use ($campagne, $bovin, $donnees): Production {
@@ -65,10 +47,6 @@ class ServiceProduction
         return $production;
     }
 
-    /**
-     * Volume collectable d'une journee : le lait ecarte en est exclu, c'est
-     * ce chiffre que l'eleveur peut reellement livrer.
-     */
     public function volumeCollectable(int $exploitationId, string $date): float
     {
         return (float) Production::withoutGlobalScopes()
@@ -78,20 +56,11 @@ class ServiceProduction
             ->sum('litres');
     }
 
-    /**
-     * Annule une traite erronee sans la reecrire : la ligne fautive reste,
-     * la chaine reste intacte, et une ligne d'audit explique pourquoi elle
-     * ne compte plus. C'est la contrepartie de l'immuabilite.
-     */
     public function annuler(Production $production, string $motif): Production
     {
         DB::transaction(function () use ($production, $motif): void {
             $ancien = ['annulee_le' => null, 'motif_ecart' => $production->motif_ecart];
 
-            // Seules les colonnes hors empreinte sont touchees : la chaine
-            // porte les litres, la date et lait_ecarte, pas l'annulation.
-            // C'est ce qui permet de corriger une erreur sans detruire la
-            // preuve de ce qui avait ete saisi.
             $production->forceFill([
                 'motif_ecart' => 'Annulee : '.$motif,
                 'annulee_le' => now(),
@@ -107,9 +76,6 @@ class ServiceProduction
         return $production;
     }
 
-    /**
-     * Traitement dont le delai d'attente couvre cette date, s'il existe.
-     */
     private function traitementCouvrant(Bovin $bovin, Carbon $date): ?Traitement
     {
         return Traitement::where('bovin_id', $bovin->id)

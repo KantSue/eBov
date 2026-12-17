@@ -11,9 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Etables, paturages, nurseries et salles de traite.
- */
 class UniteProductionController extends Controller
 {
     public function __construct(private readonly ServiceAudit $audit) {}
@@ -62,15 +59,9 @@ class UniteProductionController extends Controller
         return new UniteProductionResource($uniteProduction);
     }
 
-    /**
-     * On refuse la suppression d'une unite qui porte encore des animaux ou
-     * des campagnes : ses enregistrements perdraient leur rattachement.
-     * Pour la retirer du service, on passe son etat a inactive.
-     */
     public function destroy(UniteProduction $uniteProduction): JsonResponse
     {
         $this->authorize('delete', $uniteProduction);
-
         if ($uniteProduction->bovins()->exists() || $uniteProduction->campagnes()->exists()) {
             return response()->json([
                 'message' => 'Cette unite porte encore des animaux ou des campagnes. Passez son etat a inactive.',

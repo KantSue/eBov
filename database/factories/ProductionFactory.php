@@ -4,23 +4,12 @@ namespace Database\Factories;
 
 use App\Models\Bovin;
 use App\Models\Campagne;
-use App\Models\Production;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
-/**
- * @extends Factory<Production>
- */
 class ProductionFactory extends Factory
 {
-    /**
-     * Une traite enregistree par la factory passe par le modele, donc par
-     * le chainage d'empreintes : la ligne produite est deja scellee, et
-     * verifiable par ServiceIntegrite sans traitement supplementaire.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [

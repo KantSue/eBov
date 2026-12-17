@@ -4,13 +4,6 @@ namespace App\Services\Crypto;
 
 use RuntimeException;
 
-/**
- * Echec d'une operation cryptographique : cle illisible, tag GCM invalide,
- * service Python injoignable, signature impossible a produire.
- *
- * Volontairement avare en details dans son message : une erreur trop
- * bavarde renseigne un attaquant sur la raison de l'echec.
- */
 class ErreurCrypto extends RuntimeException
 {
     public static function dechiffrementImpossible(): self

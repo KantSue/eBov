@@ -3,28 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToExploitation;
-use Database\Factories\DepenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
-/**
- * Charge de l'exploitation.
- *
- * Les liens vers une activite ou un traitement permettent de remonter de la
- * depense a l'operation qui l'a causee : c'est ce qui rend le cout d'une
- * campagne explicable ligne par ligne, et pas seulement totalisable.
- *
- * @property int $id
- * @property int $exploitation_id
- * @property string $categorie
- * @property Carbon $date
- * @property string $montant
- */
 class Depense extends Model
 {
-    /** @use HasFactory<DepenseFactory> */
     use BelongsToExploitation, HasFactory;
 
     public const CATEGORIES = [

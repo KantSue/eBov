@@ -5,13 +5,6 @@ namespace App\Policies;
 use App\Models\Client;
 use App\Models\User;
 
-/**
- * Acheteurs du lait et des animaux.
- *
- * Un client lie a des recettes n'est pas supprimable : ses ventes passees
- * doivent rester rattachees a quelqu'un. On le desactive, ce qui le retire
- * des listes sans toucher a l'historique.
- */
 class ClientPolicy extends PolicyBase
 {
     private const COMMERCIAUX = ['gerant', 'comptable'];

@@ -5,13 +5,6 @@ namespace App\Policies;
 use App\Models\UniteProduction;
 use App\Models\User;
 
-/**
- * Etables, paturages et nurseries.
- *
- * Une unite qui heberge des animaux ou porte une campagne n'est pas
- * supprimable : on la passe en etat « inactive », ce qui la retire des
- * choix sans rompre les liens existants.
- */
 class UniteProductionPolicy extends PolicyBase
 {
     private const GESTIONNAIRES = ['gerant', 'responsable_elevage'];

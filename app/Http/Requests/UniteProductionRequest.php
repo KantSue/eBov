@@ -17,9 +17,6 @@ class UniteProductionRequest extends FormRequest
             : $this->user()->can('create', UniteProduction::class);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $unite = $this->route('unite_production');

@@ -13,13 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Traites du matin et du soir.
- *
- * Pas de update ni de destroy : une traite est scellee. La correction passe
- * par annuler(), qui laisse la ligne en place et explique pourquoi elle ne
- * compte plus.
- */
 class ProductionController extends Controller
 {
     public function __construct(private readonly ServiceProduction $productions) {}
@@ -42,10 +35,6 @@ class ProductionController extends Controller
         return ProductionResource::collection($productions);
     }
 
-    /**
-     * Saisie d'une traite. Le service decide seul si le lait doit etre
-     * ecarte : le trayeur ne peut pas passer outre.
-     */
     public function store(ProductionRequest $request): JsonResponse
     {
         $campagne = Campagne::findOrFail($request->validated('campagne_id'));
@@ -66,9 +55,6 @@ class ProductionController extends Controller
         return new ProductionResource($production->load(['bovin', 'trayeur', 'racineMerkle']));
     }
 
-    /**
-     * Annule une traite erronee sans la supprimer.
-     */
     public function annuler(Request $request, Production $production): ProductionResource
     {
         $this->authorize('annuler', $production);
@@ -82,10 +68,6 @@ class ProductionController extends Controller
         );
     }
 
-    /**
-     * Volume collectable d'une journee : ce que l'eleveur peut reellement
-     * livrer, lait ecarte deduit.
-     */
     public function volumeDuJour(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Production::class);

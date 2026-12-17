@@ -5,18 +5,8 @@ namespace App\Policies;
 use App\Models\Activite;
 use App\Models\User;
 
-/**
- * Journal des operations techniques.
- *
- * C'est la table ou chacun ecrit : le trayeur note un nettoyage, le
- * veterinaire une vaccination, le responsable une insemination. La
- * correction, elle, reste bornee dans le temps et limitee a son auteur :
- * on corrige une faute de frappe le jour meme, on ne reecrit pas le journal
- * de la semaine derniere.
- */
 class ActivitePolicy extends PolicyBase
 {
-    /** Au-dela, l'activite fait partie de l'historique. */
     private const HEURES_DE_CORRECTION = 24;
 
     public function viewAny(User $utilisateur): bool
