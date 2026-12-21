@@ -1,0 +1,79 @@
+<div class="entete">
+  <h1>Saisir une traite</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="bovin_id">Animal</label>
+        <select id="bovin_id" name="bovin_id" [(ngModel)]="production.bovin_id" required
+                #bovinId="ngModel" [class.invalide]="invalide(bovinId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (b of bovins(); track b.id) {
+            <option [ngValue]="b.id">{{ b.numero_boucle }} {{ b.nom ? '· ' + b.nom : '' }}</option>
+          }
+        </select>
+        <div class="aide">Vaches en lactation uniquement.</div>
+        <div class="erreur-champ">{{ message(bovinId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="campagne_id">Campagne</label>
+        <select id="campagne_id" name="campagne_id" [(ngModel)]="production.campagne_id" required
+                #campagneId="ngModel" [class.invalide]="invalide(campagneId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(campagneId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" [(ngModel)]="production.date" required
+               #date="ngModel" [class.invalide]="invalide(date)" />
+        <div class="erreur-champ">{{ message(date) }}</div>
+      </div>
+      <div class="champ">
+        <label for="moment">Moment</label>
+        <select id="moment" name="moment" [(ngModel)]="production.moment" required #moment="ngModel">
+          @for (m of moments; track m) {
+            <option [value]="m">{{ m | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(moment) }}</div>
+      </div>
+      <div class="champ">
+        <label for="litres">Litres</label>
+        <input id="litres" name="litres" type="number" min="0" max="99.99" step="0.1"
+               [(ngModel)]="production.litres" required #litres="ngModel"
+               [class.invalide]="invalide(litres)" />
+        <div class="erreur-champ">{{ message(litres) }}</div>
+      </div>
+      <div class="champ">
+        <label for="taux_matiere_grasse">Matière grasse (%)</label>
+        <input id="taux_matiere_grasse" name="taux_matiere_grasse" type="number" min="0" max="15"
+               step="0.01" [(ngModel)]="production.taux_matiere_grasse" #tauxMatiereGrasse="ngModel" />
+        <div class="erreur-champ">{{ message(tauxMatiereGrasse) }}</div>
+      </div>
+      <div class="champ">
+        <label for="taux_proteine">Protéine (%)</label>
+        <input id="taux_proteine" name="taux_proteine" type="number" min="0" max="10" step="0.01"
+               [(ngModel)]="production.taux_proteine" #tauxProteine="ngModel" />
+        <div class="erreur-champ">{{ message(tauxProteine) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/productions">Annuler</a>
+    </div>
+  </form>
+</div>

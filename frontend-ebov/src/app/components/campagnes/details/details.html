@@ -1,0 +1,88 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+@if (campagne(); as c) {
+  <div class="entete">
+    <h1>{{ c.nom }} <app-badge [statut]="c.statut" /></h1>
+    <div class="actions">
+      @if (auth.estEleveur && estOuverte()) {
+        <a class="btn" [routerLink]="['/campagnes', c.id, 'modifier']">
+          <app-icone nom="modifier" />Modifier
+        </a>
+        <button type="button" class="btn btn-succes" (click)="cloturer()">
+          <app-icone nom="valide" />Clôturer
+        </button>
+      }
+      @if (auth.estGerant) {
+        <button type="button" class="btn btn-danger" (click)="supprimer()">
+          <app-icone nom="supprimer" />Supprimer
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (resultats(); as r) {
+    <div class="grille">
+      <app-kpi icone="lait" libelle="Lait collectable" couleur="ok"
+               [valeur]="r.litres_collectables | litres"
+               [note]="(r.litres_produits | litres) + ' produits'" />
+      <app-kpi icone="vente" libelle="Recettes" couleur="info" [valeur]="r.recettes | ar" />
+      <app-kpi icone="argent" libelle="Dépenses" [valeur]="r.depenses | ar" />
+      <app-kpi icone="balance" libelle="Marge" [couleur]="r.marge < 0 ? 'alerte' : ''"
+               [valeur]="r.marge | ar"
+               [note]="r.marge_par_litre !== null ? (r.marge_par_litre | ar) + ' / L' : ''" />
+    </div>
+  }
+
+  <div class="grille-2">
+    <div class="carte">
+      <h2>Fiche</h2>
+      <dl class="details">
+        <dt>Production</dt><dd>{{ c.type_production | libelle }}</dd>
+        <dt>Unité</dt>
+        <dd>
+          @if (c.unite_production; as u) {
+            <a [routerLink]="['/unites-production', u.id]">{{ u.code }} · {{ u.nom }}</a>
+          } @else {
+            —
+          }
+        </dd>
+        <dt>Début</dt><dd>{{ c.date_debut | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Fin prévue</dt><dd>{{ c.date_fin_prevue | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Fin réelle</dt>
+        <dd>{{ c.date_fin_reelle ? (c.date_fin_reelle | date: 'dd/MM/yyyy') : 'En cours' }}</dd>
+        <dt>Objectif</dt>
+        <dd>{{ c.objectif_litres !== null ? (c.objectif_litres | litres) : 'Non défini' }}</dd>
+        <dt>Traites saisies</dt><dd>{{ c.productions_count ?? '—' }}</dd>
+        <dt>Activités</dt><dd>{{ c.activites_count ?? '—' }}</dd>
+      </dl>
+    </div>
+
+    @if (resultats(); as r) {
+      <div class="carte">
+        <h2>Résultats</h2>
+        <dl class="details">
+          <dt>Litres produits</dt><dd>{{ r.litres_produits | litres }}</dd>
+          <dt>Litres collectables</dt><dd class="fort">{{ r.litres_collectables | litres }}</dd>
+          <dt>Litres écartés</dt>
+          <dd>
+            {{ r.litres_ecartes | litres }}
+            <span class="discret">({{ r.taux_lait_ecarte }} %)</span>
+          </dd>
+          <dt>Coût de revient</dt>
+          <dd>{{ r.cout_revient_litre !== null ? (r.cout_revient_litre | ar) + ' / L' : '—' }}</dd>
+          <dt>Marge par litre</dt>
+          <dd>{{ r.marge_par_litre !== null ? (r.marge_par_litre | ar) + ' / L' : '—' }}</dd>
+        </dl>
+        <p class="aide">
+          Le lait écarté pèse sur le coût de revient : il a coûté autant que les autres litres à
+          produire.
+        </p>
+      </div>
+    } @else if (!auth.estFinancier) {
+      <div class="carte">
+        <h2>Résultats</h2>
+        <p class="vide">Les montants sont réservés aux rôles financiers.</p>
+      </div>
+    }
+  </div>
+}

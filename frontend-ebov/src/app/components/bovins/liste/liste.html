@@ -1,0 +1,89 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Troupeau</h1>
+  @if (estEleveur) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/bovins/nouveau"><app-icone nom="plus" />Nouveau</a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <div class="recherche">
+      <app-icone nom="recherche" />
+      <input [(ngModel)]="recherche" name="recherche" (keyup.enter)="appliquer()"
+             placeholder="Numéro de boucle ou nom…" />
+    </div>
+    <select [(ngModel)]="statut" name="statut" (ngModelChange)="appliquer()">
+      <option value="">Tous les statuts</option>
+      @for (s of statuts; track s) {
+        <option [value]="s">{{ s | libelle }}</option>
+      }
+    </select>
+    <select [(ngModel)]="uniteProductionId" name="unite" (ngModelChange)="appliquer()">
+      <option value="">Toutes les unités</option>
+      @for (u of unites(); track u.id) {
+        <option [ngValue]="u.id">{{ u.code }} · {{ u.nom }}</option>
+      }
+    </select>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="presents" name="presents" (ngModelChange)="appliquer()" />
+      <span>Présents seulement</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Boucle</th>
+            <th>Nom</th>
+            <th>Race</th>
+            <th>Sexe</th>
+            <th class="centre">Âge</th>
+            <th>Unité</th>
+            <th class="centre">Lactation</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of bovins(); track b.id) {
+            <tr>
+              <td><a class="fort" [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a></td>
+              <td>{{ b.nom ?? '—' }}</td>
+              <td>{{ b.race }}</td>
+              <td>{{ b.sexe | libelle }}</td>
+              <td class="centre">
+                @if (b.age_mois !== null) {
+                  {{ b.age_mois }} mois
+                } @else {
+                  —
+                }
+              </td>
+              <td class="discret">{{ b.unite_production?.code ?? '—' }}</td>
+              <td class="centre">
+                @if (b.jours_lactation !== null) {
+                  {{ b.jours_lactation }} j
+                } @else {
+                  —
+                }
+              </td>
+              <td><app-badge [statut]="b.statut" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vide">Aucun bovin</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

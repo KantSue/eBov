@@ -1,0 +1,86 @@
+<div class="entete">
+  <h1>Créer une exploitation</h1>
+</div>
+
+<div class="carte formulaire formulaire-centre">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <h2>L'exploitation</h2>
+    <div class="champs">
+      <div class="champ">
+        <label for="exploitation_nom">Nom</label>
+        <input id="exploitation_nom" name="exploitation_nom" required
+               [(ngModel)]="inscription.exploitation_nom" #exploitationNom="ngModel"
+               [class.invalide]="invalide(exploitationNom)" />
+        <div class="erreur-champ">{{ message(exploitationNom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="exploitation_adresse">Adresse</label>
+        <input id="exploitation_adresse" name="exploitation_adresse"
+               [(ngModel)]="inscription.exploitation_adresse" #exploitationAdresse="ngModel" />
+        <div class="erreur-champ">{{ message(exploitationAdresse) }}</div>
+      </div>
+      <div class="champ">
+        <label for="exploitation_nif">NIF</label>
+        <input id="exploitation_nif" name="exploitation_nif"
+               [(ngModel)]="inscription.exploitation_nif" #exploitationNif="ngModel" />
+        <div class="aide">Chiffré en base, visible du seul gérant.</div>
+        <div class="erreur-champ">{{ message(exploitationNif) }}</div>
+      </div>
+      <div class="champ">
+        <label for="exploitation_telephone">Téléphone</label>
+        <input id="exploitation_telephone" name="exploitation_telephone"
+               [(ngModel)]="inscription.exploitation_telephone" #exploitationTelephone="ngModel"
+               placeholder="034 00 000 00" />
+        <div class="erreur-champ">{{ message(exploitationTelephone) }}</div>
+      </div>
+    </div>
+
+    <h2>Le compte gérant</h2>
+    <div class="champs">
+      <div class="champ">
+        <label for="nom">Nom complet</label>
+        <input id="nom" name="nom" required [(ngModel)]="inscription.nom" #nom="ngModel"
+               [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="email">Adresse email</label>
+        <input id="email" name="email" type="email" required email
+               [(ngModel)]="inscription.email" #email="ngModel" [class.invalide]="invalide(email)" />
+        <div class="erreur-champ">{{ message(email) }}</div>
+      </div>
+      <div class="champ">
+        <label for="telephone">Téléphone</label>
+        <input id="telephone" name="telephone" [(ngModel)]="inscription.telephone"
+               #telephone="ngModel" placeholder="034 00 000 00" />
+        <div class="erreur-champ">{{ message(telephone) }}</div>
+      </div>
+      <div class="champ">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" required minlength="8"
+               [(ngModel)]="inscription.password" #password="ngModel"
+               [class.invalide]="invalide(password)" />
+        <div class="erreur-champ">{{ message(password) }}</div>
+      </div>
+      <div class="champ">
+        <label for="password_confirmation">Confirmation</label>
+        <input id="password_confirmation" name="password_confirmation" type="password" required
+               [(ngModel)]="inscription.password_confirmation" #passwordConfirmation="ngModel"
+               [class.invalide]="invalide(passwordConfirmation)" />
+        <div class="erreur-champ">{{ message(passwordConfirmation) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Créer</button>
+      <a class="btn" routerLink="/connexion">Annuler</a>
+    </div>
+  </form>
+</div>

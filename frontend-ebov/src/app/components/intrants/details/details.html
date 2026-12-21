@@ -1,0 +1,129 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+@if (intrant(); as i) {
+  <div class="entete">
+    <h1>
+      {{ i.nom }}
+      <app-badge [statut]="i.categorie" />
+      @if (i.en_alerte) {
+        <span class="badge b-morte">Sous le seuil</span>
+      }
+    </h1>
+    @if (auth.estEleveur) {
+      <div class="actions">
+        <a class="btn btn-primaire" [routerLink]="['/intrants', i.id, 'modifier']">
+          <app-icone nom="modifier" />Modifier
+        </a>
+        @if (auth.estGerant) {
+          <button type="button" class="btn btn-danger" (click)="supprimer()">
+            <app-icone nom="supprimer" />Supprimer
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="grille">
+    <app-kpi icone="stock" libelle="Quantité disponible"
+             [couleur]="i.en_alerte ? 'alerte' : 'ok'"
+             [valeur]="(i.quantite_disponible | nombre) + ' ' + i.unite"
+             [note]="'seuil ' + (i.seuil_alerte | nombre)" />
+    <app-kpi icone="soin" libelle="Délai d'attente du lait" couleur="info"
+             [valeur]="i.delai_attente_lait_jours !== null ? i.delai_attente_lait_jours + ' j' : '—'" />
+    @if (auth.estFinancier) {
+      <app-kpi icone="argent" libelle="Coût unitaire moyen" [valeur]="i.cout_unitaire_moyen | ar" />
+      <app-kpi icone="balance" libelle="Valeur du stock" [valeur]="i.valeur_stock | ar" />
+    }
+  </div>
+
+  @if (auth.estEleveur) {
+    <div class="carte">
+      <h2>Enregistrer un mouvement</h2>
+      <form (ngSubmit)="appliquerMouvement()">
+        <div class="champs">
+          <div class="champ">
+            <label for="type">Type</label>
+            <select id="type" name="type" [(ngModel)]="mouvement.type" required>
+              @for (t of typesMouvement; track t) {
+                <option [value]="t">{{ t | libelle }}</option>
+              }
+            </select>
+          </div>
+          <div class="champ">
+            <label for="quantite">
+              {{ mouvement.type === TypeMouvementStock.AJUSTEMENT ? 'Stock réel constaté' : 'Quantité' }}
+              ({{ i.unite }})
+            </label>
+            <input id="quantite" name="quantite" type="number" min="0" step="0.01"
+                   [(ngModel)]="mouvement.quantite" required />
+          </div>
+          @if (mouvement.type === TypeMouvementStock.ENTREE) {
+            <div class="champ">
+              <label for="cout_unitaire">Coût unitaire</label>
+              <input id="cout_unitaire" name="cout_unitaire" type="number" min="0" step="1"
+                     [(ngModel)]="mouvement.cout_unitaire" />
+              <div class="aide">Met à jour le coût moyen pondéré.</div>
+            </div>
+            <div class="champ">
+              <label for="date_peremption">Péremption</label>
+              <input id="date_peremption" name="date_peremption" type="date"
+                     [(ngModel)]="mouvement.date_peremption" />
+            </div>
+          }
+          <div class="champ">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" [(ngModel)]="mouvement.date" />
+            <div class="aide">Aujourd'hui si laissée vide.</div>
+          </div>
+          <div class="champ">
+            <label for="motif">Motif</label>
+            <input id="motif" name="motif" [(ngModel)]="mouvement.motif"
+                   [required]="mouvement.type === TypeMouvementStock.AJUSTEMENT" />
+            @if (mouvement.type === TypeMouvementStock.AJUSTEMENT) {
+              <div class="aide">Obligatoire : un ajustement non justifié masque une perte.</div>
+            }
+          </div>
+        </div>
+        <div class="boutons">
+          <button type="submit" class="btn-primaire" [disabled]="enregistrement()">
+            <app-icone nom="plus" />Appliquer
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="carte">
+    <h2>Historique des mouvements</h2>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Type</th><th class="nombre">Effet</th>
+            <th class="nombre">Stock après</th>
+            @if (auth.estFinancier) { <th class="nombre">Coût unitaire</th> }
+            <th>Motif</th><th>Auteur</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of mouvements(); track m.id) {
+            <tr>
+              <td class="date">{{ m.date | date: 'dd/MM/yyyy' }}</td>
+              <td><app-badge [statut]="m.type" /></td>
+              <td class="nombre fort">{{ m.effet > 0 ? '+' : '' }}{{ m.effet | nombre }}</td>
+              <td class="nombre">{{ m.quantite_apres | nombre }}</td>
+              @if (auth.estFinancier) {
+                <td class="nombre">{{ m.cout_unitaire !== null ? (m.cout_unitaire | ar) : '—' }}</td>
+              }
+              <td class="discret">{{ m.motif ?? '—' }}</td>
+              <td class="discret">{{ m.auteur ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="auth.estFinancier ? 7 : 6" class="vide">Aucun mouvement</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  </div>
+}

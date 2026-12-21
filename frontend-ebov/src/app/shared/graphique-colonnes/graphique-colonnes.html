@@ -1,0 +1,31 @@
+@if (vide()) {
+  <p class="vide-graphique">Aucune donnée sur la période.</p>
+} @else {
+  <svg [attr.viewBox]="'0 0 ' + largeur + ' ' + hauteur" role="img" [attr.aria-label]="titre()">
+    @for (graduation of graduations(); track graduation.y) {
+      <line [attr.x1]="debutGrille" [attr.x2]="finGrille" [attr.y1]="graduation.y" [attr.y2]="graduation.y" class="grille-trait" />
+      <text [attr.x]="debutGrille - 8" [attr.y]="graduation.y + 4" class="axe axe-y">{{ graduation.texte }}</text>
+    }
+
+    @for (barre of barres(); track barre.libelle) {
+      <g class="colonne">
+        <title>{{ barre.info }}</title>
+        <rect [attr.x]="barre.x - 3" [attr.y]="0" [attr.width]="barre.largeur + 6" [attr.height]="ligneBase" class="zone" />
+        @for (segment of barre.segments; track $index) {
+          @if (segment.hauteur > 0) {
+            <rect [attr.x]="barre.x" [attr.y]="segment.y" [attr.width]="barre.largeur" [attr.height]="segment.hauteur" [attr.fill]="segment.couleur" rx="3" />
+          }
+        }
+      </g>
+      @if (barre.afficherLibelle) {
+        <text [attr.x]="barre.centre" [attr.y]="yLibelles" class="axe axe-x">{{ barre.libelle }}</text>
+      }
+    }
+  </svg>
+
+  <ul class="legende">
+    @for (serie of series(); track serie.nom) {
+      <li><span class="pastille" [style.background]="serie.couleur"></span>{{ serie.nom }}</li>
+    }
+  </ul>
+}

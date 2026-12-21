@@ -1,0 +1,86 @@
+<nav class="menu" [class.reduit]="reduit()">
+  <div class="logo">
+    <span class="logo-icone"><img src="images/logo-ebov.png" alt="" width="24" height="17" /></span>
+    <span class="logo-texte">
+      eBov
+      <small>{{ auth.exploitation }}</small>
+    </span>
+    <button type="button" class="bascule" (click)="basculer()" [attr.aria-label]="reduit() ? 'Déplier le menu' : 'Réduire le menu'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path [attr.d]="reduit() ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="section">Pilotage</div>
+  <a routerLink="/tableau-bord" [class.actif]="estExactement('/tableau-bord')">
+    <app-icone nom="accueil" /><span>Tableau de bord</span>
+  </a>
+  <a routerLink="/notifications" [class.actif]="commencePar('/notifications')">
+    <app-icone nom="cloche" /><span>Alertes</span>
+  </a>
+
+  <div class="section">Troupeau</div>
+  <a routerLink="/bovins" [class.actif]="commencePar('/bovins')">
+    <app-icone nom="bovin" /><span>Bovins</span>
+  </a>
+  <a routerLink="/productions" [class.actif]="commencePar('/productions')">
+    <app-icone nom="lait" /><span>Traites</span>
+  </a>
+  <a routerLink="/traitements" [class.actif]="commencePar('/traitements')">
+    <app-icone nom="soin" /><span>Soins</span>
+  </a>
+  <a routerLink="/activites" [class.actif]="commencePar('/activites')">
+    <app-icone nom="activite" /><span>Activités</span>
+  </a>
+
+  <div class="section">Exploitation</div>
+  <a routerLink="/unites-production" [class.actif]="commencePar('/unites-production')">
+    <app-icone nom="unite" /><span>Unités</span>
+  </a>
+  <a routerLink="/campagnes" [class.actif]="commencePar('/campagnes')">
+    <app-icone nom="campagne" /><span>Campagnes</span>
+  </a>
+  <a routerLink="/intrants" [class.actif]="commencePar('/intrants')">
+    <app-icone nom="stock" /><span>Stocks</span>
+  </a>
+
+  @if (auth.estCommercial) {
+    <div class="section">Ventes</div>
+    <a routerLink="/clients" [class.actif]="commencePar('/clients')">
+      <app-icone nom="clients" /><span>Clients</span>
+    </a>
+    <a routerLink="/recettes" [class.actif]="commencePar('/recettes')">
+      <app-icone nom="vente" /><span>Bons de livraison</span>
+    </a>
+  }
+
+  @if (auth.estFinancier) {
+    <div class="section">Comptabilité</div>
+    <a routerLink="/depenses" [class.actif]="commencePar('/depenses')">
+      <app-icone nom="argent" /><span>Dépenses</span>
+    </a>
+    <a routerLink="/finance" [class.actif]="commencePar('/finance')">
+      <app-icone nom="graphique" /><span>Marge</span>
+    </a>
+  }
+
+  @if (auth.estGerant) {
+    <div class="section">Administration</div>
+    <a routerLink="/equipe" [class.actif]="commencePar('/equipe')">
+      <app-icone nom="equipe" /><span>Équipe</span>
+    </a>
+    <a routerLink="/integrite" [class.actif]="commencePar('/integrite')">
+      <app-icone nom="bouclier" /><span>Intégrité</span>
+    </a>
+    <a routerLink="/journal-audit" [class.actif]="commencePar('/journal-audit')">
+      <app-icone nom="journal" /><span>Journal d'audit</span>
+    </a>
+  }
+
+  <form class="menu-bas">
+    <button type="button" class="lien-menu" (click)="deconnexion()">
+      <app-icone nom="sortie" /><span>Déconnexion</span>
+    </button>
+  </form>
+</nav>

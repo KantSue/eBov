@@ -1,0 +1,11 @@
+<div class="filtres filtres-periode">
+  <span class="periode">
+    <span class="periode-titre">Période d'analyse</span>
+    <input type="date" [ngModel]="debut()" (ngModelChange)="changerDebut($event)" title="Du" />
+    →
+    <input type="date" [ngModel]="fin()" (ngModelChange)="changerFin($event)" title="Au" />
+  </span>
+  <button type="button" class="btn btn-petit" (click)="aujourdhui()">Aujourd'hui</button>
+  <button type="button" class="btn btn-petit" (click)="ceMois()">Ce mois</button>
+  <button type="button" class="btn btn-petit" (click)="cetteAnnee()">Cette année</button>
+</div>

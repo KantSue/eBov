@@ -1,0 +1,63 @@
+<div class="entete">
+  <h1>{{ depenseId() ? 'Modifier la dépense' : 'Nouvelle dépense' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie" [(ngModel)]="depense.categorie" required
+                #categorie="ngModel">
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(categorie) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" [(ngModel)]="depense.date" required #date="ngModel"
+               [class.invalide]="invalide(date)" />
+        <div class="erreur-champ">{{ message(date) }}</div>
+      </div>
+      <div class="champ">
+        <label for="montant">Montant</label>
+        <input id="montant" name="montant" type="number" min="1" step="1"
+               [(ngModel)]="depense.montant" required #montant="ngModel"
+               [class.invalide]="invalide(montant)" />
+        <div class="erreur-champ">{{ message(montant) }}</div>
+      </div>
+      <div class="champ">
+        <label for="campagne_id">Campagne</label>
+        <select id="campagne_id" name="campagne_id" [(ngModel)]="depense.campagne_id"
+                #campagneId="ngModel">
+          <option [ngValue]="null">Aucune</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }}</option>
+          }
+        </select>
+        <div class="aide">Rattache la charge au coût de revient de la campagne.</div>
+        <div class="erreur-champ">{{ message(campagneId) }}</div>
+      </div>
+      <div class="champ" style="grid-column:1/-1">
+        <label for="description">Description</label>
+        <input id="description" name="description" [(ngModel)]="depense.description"
+               #description="ngModel" />
+        <div class="erreur-champ">{{ message(description) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/depenses">Annuler</a>
+    </div>
+  </form>
+</div>

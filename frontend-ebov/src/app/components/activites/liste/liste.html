@@ -1,0 +1,102 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Activités</h1>
+  <div class="actions">
+    <a class="btn btn-primaire" routerLink="/activites/nouveau">
+      <app-icone nom="plus" />Nouvelle activité
+    </a>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <div class="recherche">
+      <app-icone nom="recherche" />
+      <input [(ngModel)]="recherche" name="recherche" (keyup.enter)="appliquer()"
+             placeholder="Description…" />
+    </div>
+    <select [(ngModel)]="type" name="type" (ngModelChange)="appliquer()">
+      <option value="">Tous les types</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t | libelle }}</option>
+      }
+    </select>
+    <span class="periode">
+      <input type="date" [(ngModel)]="dateDebut" name="dateDebut" (ngModelChange)="appliquer()" title="Du" />
+      →
+      <input type="date" [(ngModel)]="dateFin" name="dateFin" (ngModelChange)="appliquer()" title="Au" />
+    </span>
+    <select [(ngModel)]="tri" name="tri" (ngModelChange)="appliquer()">
+      <option value="date,desc">Plus récentes</option>
+      <option value="date,asc">Plus anciennes</option>
+      <option value="type,asc">Par type</option>
+    </select>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Type</th><th>Description</th><th>Animal</th>
+            <th>Campagne</th><th class="nombre">Valeur</th>
+            @if (auth.estFinancier) { <th class="nombre">Coût</th> }
+            <th>Responsable</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of activites(); track a.id) {
+            <tr>
+              <td class="date">{{ a.date | date: 'dd/MM/yyyy' }}</td>
+              <td class="fort">{{ a.type | libelle }}</td>
+              <td>{{ a.description ?? '—' }}</td>
+              <td>
+                @if (a.bovin; as b) {
+                  <a [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a>
+                } @else if (a.animaux_nourris) {
+                  <span class="discret">Groupe · {{ a.animaux_nourris }} animaux</span>
+                } @else {
+                  <span class="discret">Troupeau</span>
+                }
+              </td>
+              <td class="discret">{{ a.campagne?.nom ?? '—' }}</td>
+              <td class="nombre">
+                @if (a.intrant && a.quantite !== null) {
+                  {{ a.quantite | nombre }} {{ a.intrant.unite }}
+                  <div class="discret">{{ a.intrant.nom }}</div>
+                } @else {
+                  {{ a.valeur_numerique !== null ? (a.valeur_numerique | nombre) : '—' }}
+                }
+              </td>
+              @if (auth.estFinancier) {
+                <td class="nombre">{{ a.cout | ar }}</td>
+              }
+              <td class="discret">{{ a.responsable?.nom ?? '—' }}</td>
+              <td class="actions-ligne">
+                <a class="btn btn-petit btn-icone" title="Modifier"
+                   [routerLink]="['/activites', a.id, 'modifier']">
+                  <app-icone nom="modifier" />
+                </a>
+                @if (auth.estEleveur) {
+                  <button type="button" class="btn btn-petit btn-icone btn-danger" title="Supprimer"
+                          (click)="supprimer(a)">
+                    <app-icone nom="supprimer" />
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="auth.estFinancier ? 9 : 8" class="vide">Aucune activité</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

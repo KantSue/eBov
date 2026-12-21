@@ -1,0 +1,53 @@
+<div class="entete">
+  <h1>{{ clientId() ? 'Modifier le client' : 'Nouveau client' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" [(ngModel)]="client.nom" required #nom="ngModel"
+               [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="type">Type</label>
+        <select id="type" name="type" [(ngModel)]="client.type" required #type="ngModel">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(type) }}</div>
+      </div>
+      <div class="champ">
+        <label for="telephone">Téléphone</label>
+        <input id="telephone" name="telephone" [(ngModel)]="client.telephone" #telephone="ngModel"
+               placeholder="034 00 000 00" />
+        <div class="aide">Chiffré en base : il ne peut pas servir de critère de recherche.</div>
+        <div class="erreur-champ">{{ message(telephone) }}</div>
+      </div>
+      <div class="champ">
+        <label for="adresse">Adresse</label>
+        <input id="adresse" name="adresse" [(ngModel)]="client.adresse" #adresse="ngModel" />
+        <div class="erreur-champ">{{ message(adresse) }}</div>
+      </div>
+      <div class="champ champ-case">
+        <input id="actif" name="actif" type="checkbox" [(ngModel)]="client.actif" />
+        <label for="actif">Client actif</label>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/clients">Annuler</a>
+    </div>
+  </form>
+</div>

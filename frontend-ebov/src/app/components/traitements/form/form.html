@@ -1,0 +1,113 @@
+<div class="entete">
+  <h1>Nouveau soin</h1>
+</div>
+
+@if (productionsARisque().length > 0) {
+  <div class="message message-attention">
+    <app-icone nom="alerte" />
+    <span>
+      Soin enregistré. {{ productionsARisque().length }} traite(s) déjà saisie(s) tombent dans le
+      délai d'attente : ce lait est peut-être déjà parti chez le collecteur.
+      <a routerLink="/traitements">Voir les soins</a>
+    </span>
+  </div>
+}
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="bovin_id">Animal</label>
+        <select id="bovin_id" name="bovin_id" [(ngModel)]="traitement.bovin_id" required
+                #bovinId="ngModel" [class.invalide]="invalide(bovinId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (b of bovins(); track b.id) {
+            <option [ngValue]="b.id">{{ b.numero_boucle }} {{ b.nom ? '· ' + b.nom : '' }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(bovinId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" [(ngModel)]="traitement.date" required
+               #date="ngModel" [class.invalide]="invalide(date)" />
+        <div class="erreur-champ">{{ message(date) }}</div>
+      </div>
+      <div class="champ">
+        <label for="motif">Motif</label>
+        <input id="motif" name="motif" [(ngModel)]="traitement.motif" required #motif="ngModel"
+               placeholder="Mammite, vaccination…" [class.invalide]="invalide(motif)" />
+        <div class="erreur-champ">{{ message(motif) }}</div>
+      </div>
+      <div class="champ">
+        <label for="campagne_id">Campagne</label>
+        <select id="campagne_id" name="campagne_id" [(ngModel)]="traitement.campagne_id"
+                #campagneId="ngModel">
+          <option [ngValue]="null">Aucune</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(campagneId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="intrant_id">Intrant utilisé</label>
+        <select id="intrant_id" name="intrant_id" [(ngModel)]="traitement.intrant_id"
+                (ngModelChange)="changerIntrant()" #intrantId="ngModel">
+          <option [ngValue]="null">Aucun</option>
+          @for (i of intrants(); track i.id) {
+            <option [ngValue]="i.id">{{ i.nom }} ({{ i.unite }})</option>
+          }
+        </select>
+        <div class="aide">La sortie de stock est passée automatiquement.</div>
+        <div class="erreur-champ">{{ message(intrantId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="quantite_utilisee">Quantité utilisée</label>
+        <input id="quantite_utilisee" name="quantite_utilisee" type="number" min="0" step="0.01"
+               [(ngModel)]="traitement.quantite_utilisee" #quantiteUtilisee="ngModel"
+               [required]="traitement.intrant_id !== null"
+               [class.invalide]="invalide(quantiteUtilisee)" />
+        <div class="erreur-champ">{{ message(quantiteUtilisee) }}</div>
+      </div>
+      <div class="champ">
+        <label for="dose">Dose</label>
+        <input id="dose" name="dose" [(ngModel)]="traitement.dose" #dose="ngModel"
+               placeholder="20 mL / jour" />
+        <div class="erreur-champ">{{ message(dose) }}</div>
+      </div>
+      <div class="champ">
+        <label for="delai_attente_jours">Délai d'attente (jours)</label>
+        <input id="delai_attente_jours" name="delai_attente_jours" type="number" min="0" max="180"
+               [(ngModel)]="traitement.delai_attente_jours" #delaiAttenteJours="ngModel" />
+        <div class="aide">Durée pendant laquelle le lait est écarté.</div>
+        <div class="erreur-champ">{{ message(delaiAttenteJours) }}</div>
+      </div>
+      <div class="champ">
+        <label for="cout">Coût</label>
+        <input id="cout" name="cout" type="number" min="0" step="100" [(ngModel)]="traitement.cout"
+               #cout="ngModel" />
+        <div class="erreur-champ">{{ message(cout) }}</div>
+      </div>
+      <div class="champ" style="grid-column:1/-1">
+        <label for="diagnostic">Diagnostic</label>
+        <input id="diagnostic" name="diagnostic" [(ngModel)]="traitement.diagnostic"
+               #diagnostic="ngModel" />
+        <div class="aide">Chiffré en base, visible des seuls soignants.</div>
+        <div class="erreur-champ">{{ message(diagnostic) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/traitements">Annuler</a>
+    </div>
+  </form>
+</div>

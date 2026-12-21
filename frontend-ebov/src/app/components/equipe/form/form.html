@@ -1,0 +1,72 @@
+<div class="entete">
+  <h1>{{ membreId() ? 'Modifier le compte' : 'Nouveau compte' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="nom">Nom complet</label>
+        <input id="nom" name="nom" [(ngModel)]="membre.nom" required #nom="ngModel"
+               [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="email">Adresse email</label>
+        <input id="email" name="email" type="email" email required [(ngModel)]="membre.email"
+               #email="ngModel" [class.invalide]="invalide(email)" />
+        <div class="erreur-champ">{{ message(email) }}</div>
+      </div>
+      <div class="champ">
+        <label for="telephone">Téléphone</label>
+        <input id="telephone" name="telephone" [(ngModel)]="membre.telephone" #telephone="ngModel"
+               placeholder="034 00 000 00" />
+        <div class="aide">Chiffré en base.</div>
+        <div class="erreur-champ">{{ message(telephone) }}</div>
+      </div>
+      <div class="champ">
+        <label for="role">Rôle</label>
+        <select id="role" name="role" [(ngModel)]="membre.role" required #role="ngModel">
+          @for (r of roles; track r) {
+            <option [value]="r">{{ r | libelle }}</option>
+          }
+        </select>
+        <div class="aide">Le rôle détermine ce que le serveur autorise.</div>
+        <div class="erreur-champ">{{ message(role) }}</div>
+      </div>
+      <div class="champ">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" [(ngModel)]="membre.password"
+               [required]="!membreId()" minlength="8" #password="ngModel"
+               [class.invalide]="invalide(password)" />
+        @if (membreId()) {
+          <div class="aide">Laissez vide pour le conserver.</div>
+        }
+        <div class="erreur-champ">{{ message(password) }}</div>
+      </div>
+      <div class="champ">
+        <label for="password_confirmation">Confirmation</label>
+        <input id="password_confirmation" name="password_confirmation" type="password"
+               [(ngModel)]="membre.password_confirmation" [required]="!membreId()"
+               #passwordConfirmation="ngModel" [class.invalide]="invalide(passwordConfirmation)" />
+        <div class="erreur-champ">{{ message(passwordConfirmation) }}</div>
+      </div>
+      <div class="champ champ-case">
+        <input id="actif" name="actif" type="checkbox" [(ngModel)]="membre.actif" />
+        <label for="actif">Compte actif</label>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/equipe">Annuler</a>
+    </div>
+  </form>
+</div>

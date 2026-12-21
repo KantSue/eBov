@@ -1,0 +1,139 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Marge</h1>
+</div>
+
+<div class="carte">
+  <app-periode [debut]="debut" [fin]="fin" (changement)="changerPeriode($event)" />
+</div>
+
+@if (marge(); as m) {
+  <div class="grille deux">
+    <app-kpi icone="vente" libelle="Recettes encaissables" couleur="ok" [valeur]="m.recettes | ar"
+             note="bons émis et payés" />
+    <app-kpi icone="argent" libelle="Charges" couleur="info" [valeur]="m.depenses | ar" />
+  </div>
+  <div class="grille deux">
+    <app-kpi icone="balance" libelle="Marge" [couleur]="m.marge < 0 ? 'alerte' : ''"
+             [valeur]="m.marge | ar" />
+    <app-kpi icone="pourcent" libelle="Taux de marge"
+             [valeur]="m.recettes > 0 ? ((m.marge / m.recettes * 100) | number: '1.0-1') + ' %' : '—'" />
+  </div>
+}
+
+<div class="grille-2">
+  <div class="carte">
+    <h2>Où part l'argent</h2>
+    @if (lignesCategories().length === 0) {
+      <p class="vide">Aucune charge sur la période</p>
+    } @else {
+      @for (ligne of lignesCategories(); track ligne.categorie) {
+        <div class="barre-ligne">
+          <span>{{ ligne.categorie | libelle }}</span>
+          <span class="barre"><div [style.width.%]="ligne.part"></div></span>
+          <span class="nombre">{{ ligne.montant | ar }}</span>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="carte">
+    <h2>Campagnes par marge</h2>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Campagne</th><th class="nombre">Collectable</th>
+            <th class="nombre">Marge</th><th class="nombre">Par litre</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ligne of classement(); track ligne.campagne) {
+            <tr>
+              <td class="fort">{{ ligne.campagne }}</td>
+              <td class="nombre">{{ ligne.litres_collectables | litres }}</td>
+              <td class="nombre" [class.ecarte]="ligne.marge < 0">{{ ligne.marge | ar }}</td>
+              <td class="nombre">
+                {{ ligne.marge_par_litre !== null ? (ligne.marge_par_litre | ar) : '—' }}
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vide">Aucune campagne</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="aide">
+      <app-icone nom="balance" />
+      La marge par litre rapporte le résultat au lait réellement vendable.
+    </p>
+  </div>
+</div>
+
+@if (alimentation(); as alim) {
+  <div class="carte">
+    <h2>Coût alimentaire par animal</h2>
+    <div class="grille deux">
+      <app-kpi icone="argent" libelle="Aliment consommé" [valeur]="alim.total.cout | ar"
+               note="valorisé au coût moyen du stock" />
+      <app-kpi icone="lait" libelle="Coût alimentaire par litre"
+               [valeur]="alim.total.cout_par_litre !== null ? (alim.total.cout_par_litre | ar) : '—'"
+               note="moyenne du troupeau, lait collectable" />
+    </div>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Animal</th><th>Statut</th><th>Aliments</th><th class="nombre">Coût</th>
+            <th class="nombre">Lait collectable</th><th class="nombre">Par litre</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ligne of alim.animaux; track ligne.bovin?.id) {
+            <tr>
+              <td>
+                @if (ligne.bovin; as b) {
+                  <a class="fort" [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a>
+                  @if (b.nom) {
+                    <span class="discret">{{ b.nom }}</span>
+                  }
+                }
+              </td>
+              <td>
+                @if (ligne.bovin?.statut; as statut) {
+                  <app-badge [statut]="statut" />
+                }
+              </td>
+              <td class="discret">
+                @for (aliment of ligne.aliments; track aliment.intrant_id) {
+                  <div>
+                    {{ aliment.nom }}
+                    @if (aliment.quantite !== null) {
+                      · {{ aliment.quantite | nombre }} {{ aliment.unite }}
+                    }
+                  </div>
+                }
+              </td>
+              <td class="nombre">{{ ligne.cout | ar }}</td>
+              <td class="nombre">{{ ligne.litres_collectables > 0 ? (ligne.litres_collectables | litres) : '—' }}</td>
+              <td class="nombre fort"
+                  [class.ecarte]="ligne.cout_par_litre !== null && alim.total.cout_par_litre !== null
+                    && ligne.cout_par_litre > alim.total.cout_par_litre">
+                {{ ligne.cout_par_litre !== null ? (ligne.cout_par_litre | ar) : '—' }}
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucune distribution d'aliment sur la période</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="aide">
+      <app-icone nom="balance" />
+      Un repas de groupe est partagé entre les animaux présents ce jour-là. En rouge, les animaux dont le litre
+      coûte plus en aliment que la moyenne du troupeau : une vache qui produit peu, ou dont le lait est écarté,
+      mange la même ration de base que les autres.
+    </p>
+  </div>
+}

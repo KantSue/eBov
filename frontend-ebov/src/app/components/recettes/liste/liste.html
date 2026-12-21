@@ -1,0 +1,85 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Bons de livraison</h1>
+  @if (auth.estFinancier) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/recettes/nouveau">
+        <app-icone nom="plus" />Nouvelle vente
+      </a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <select [(ngModel)]="statut" name="statut" (ngModelChange)="appliquer()">
+      <option value="">Tous les statuts</option>
+      @for (s of statuts; track s) {
+        <option [value]="s">{{ s | libelle }}</option>
+      }
+    </select>
+    <select [(ngModel)]="type" name="type" (ngModelChange)="appliquer()">
+      <option value="">Toutes les natures</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t | libelle }}</option>
+      }
+    </select>
+    <select [(ngModel)]="clientId" name="clientId" (ngModelChange)="appliquer()">
+      <option value="">Tous les clients</option>
+      @for (c of clients(); track c.id) {
+        <option [ngValue]="c.id">{{ c.nom }}</option>
+      }
+    </select>
+    <span class="periode">
+      <input type="date" [(ngModel)]="dateDebut" name="dateDebut" (ngModelChange)="appliquer()" title="Du" />
+      →
+      <input type="date" [(ngModel)]="dateFin" name="dateFin" (ngModelChange)="appliquer()" title="Au" />
+    </span>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Client</th><th>Nature</th>
+            <th class="nombre">Quantité</th><th class="nombre">Prix unitaire</th>
+            <th class="nombre">Montant</th><th>Statut</th><th>Paiement</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of recettes(); track r.id) {
+            <tr>
+              <td class="date">{{ r.date | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <a class="fort" [routerLink]="['/recettes', r.id]">{{ r.client?.nom ?? 'Client #' + r.client_id }}</a>
+              </td>
+              <td>{{ r.type | libelle }}</td>
+              <td class="nombre">{{ r.quantite !== null ? (r.quantite | nombre) : '—' }}</td>
+              <td class="nombre">{{ r.prix_unitaire !== null ? (r.prix_unitaire | ar) : '—' }}</td>
+              <td class="nombre fort">{{ r.montant | ar }}</td>
+              <td><app-badge [statut]="r.statut" /></td>
+              <td class="discret">{{ r.mode_paiement ? (r.mode_paiement | libelle) : '—' }}</td>
+              <td class="actions-ligne">
+                @if (auth.estFinancier && r.statut === StatutRecette.BROUILLON) {
+                  <button type="button" class="btn btn-petit btn-succes" (click)="emettre(r)">
+                    <app-icone nom="qr" />Émettre
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="vide">Aucun bon de livraison</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

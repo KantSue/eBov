@@ -1,0 +1,15 @@
+<div class="barre-compte">
+  <details class="compte">
+    <summary>
+      <span class="avatar" aria-hidden="true">{{ initiale() }}</span>
+      <span class="compte-nom">{{ auth.utilisateur()?.nom }}</span>
+      <app-icone nom="chevron-bas" />
+    </summary>
+    <div class="compte-menu">
+      <div class="compte-role">{{ auth.utilisateur()?.role | libelle }}</div>
+      <button type="button" (click)="deconnexion()">
+        <app-icone nom="sortie" />Se déconnecter
+      </button>
+    </div>
+  </details>
+</div>

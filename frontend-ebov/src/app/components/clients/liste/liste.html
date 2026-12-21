@@ -1,0 +1,85 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Clients</h1>
+  <div class="actions">
+    <a class="btn btn-primaire" routerLink="/clients/nouveau">
+      <app-icone nom="plus" />Nouveau client
+    </a>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <div class="recherche">
+      <app-icone nom="recherche" />
+      <input [(ngModel)]="recherche" name="recherche" (keyup.enter)="appliquer()"
+             placeholder="Nom du client…" />
+    </div>
+    <select [(ngModel)]="type" name="type" (ngModelChange)="appliquer()">
+      <option value="">Tous les types</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t | libelle }}</option>
+      }
+    </select>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="actifsSeulement" name="actifsSeulement"
+             (ngModelChange)="appliquer()" />
+      <span>Actifs seulement</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th><th>Type</th>
+            @if (auth.estFinancier) { <th>Téléphone</th> }
+            <th>Adresse</th><th class="centre">Ventes</th><th>État</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clients(); track c.id) {
+            <tr>
+              <td class="fort">{{ c.nom }}</td>
+              <td><app-badge [statut]="c.type" /></td>
+              @if (auth.estFinancier) {
+                <td>{{ c.telephone ?? '—' }}</td>
+              }
+              <td class="discret">{{ c.adresse ?? '—' }}</td>
+              <td class="centre">{{ c.recettes_count ?? '—' }}</td>
+              <td>
+                @if (c.actif) {
+                  <span class="badge b-en_lactation">Actif</span>
+                } @else {
+                  <span class="badge b-inactive">Inactif</span>
+                }
+              </td>
+              <td class="actions-ligne">
+                <a class="btn btn-petit btn-icone" title="Modifier"
+                   [routerLink]="['/clients', c.id, 'modifier']">
+                  <app-icone nom="modifier" />
+                </a>
+                @if (auth.estGerant) {
+                  <button type="button" class="btn btn-petit btn-icone btn-danger" title="Supprimer"
+                          (click)="supprimer(c)">
+                    <app-icone nom="supprimer" />
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="auth.estFinancier ? 7 : 6" class="vide">Aucun client</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

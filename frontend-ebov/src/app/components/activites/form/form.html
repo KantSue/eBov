@@ -1,0 +1,117 @@
+<div class="entete">
+  <h1>{{ activiteId() ? "Modifier l'activité" : 'Nouvelle activité' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="type">Type</label>
+        <select id="type" name="type" [(ngModel)]="activite.type" required #type="ngModel">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(type) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" [(ngModel)]="activite.date" required
+               #date="ngModel" [class.invalide]="invalide(date)" />
+        <div class="erreur-champ">{{ message(date) }}</div>
+      </div>
+      <div class="champ">
+        <label for="campagne_id">Campagne</label>
+        <select id="campagne_id" name="campagne_id" [(ngModel)]="activite.campagne_id" required
+                #campagneId="ngModel" [class.invalide]="invalide(campagneId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(campagneId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="bovin_id">Animal</label>
+        <select id="bovin_id" name="bovin_id" [(ngModel)]="activite.bovin_id"
+                [required]="bovinRequis" #bovinId="ngModel" [class.invalide]="invalide(bovinId)">
+          <option [ngValue]="null">
+            {{ bovinRequis ? 'À choisir' : estAlimentation ? 'Tout le groupe de l’unité' : 'Tout le troupeau' }}
+          </option>
+          @for (b of bovins(); track b.id) {
+            <option [ngValue]="b.id">{{ b.numero_boucle }} {{ b.nom ? '· ' + b.nom : '' }}</option>
+          }
+        </select>
+        @if (bovinRequis) {
+          <div class="aide">Ce type d'opération concerne forcément un animal précis.</div>
+        } @else if (estAlimentation && activite.bovin_id === null) {
+          <div class="aide">Le coût est partagé à parts égales entre les animaux présents ce jour-là
+            dans l'unité de la campagne.</div>
+        }
+        <div class="erreur-champ">{{ message(bovinId) }}</div>
+      </div>
+      @if (estAlimentation) {
+        <div class="champ">
+          <label for="intrant_id">Aliment distribué</label>
+          <select id="intrant_id" name="intrant_id" [(ngModel)]="activite.intrant_id"
+                  #intrantId="ngModel" [class.invalide]="invalide(intrantId)">
+            <option [ngValue]="null">Hors stock (coût saisi à la main)</option>
+            @for (a of aliments(); track a.id) {
+              <option [ngValue]="a.id">{{ a.nom }} · {{ a.quantite_disponible | nombre }} {{ a.unite }} en stock</option>
+            }
+          </select>
+          <div class="erreur-champ">{{ message(intrantId) }}</div>
+        </div>
+        @if (activite.intrant_id) {
+          <div class="champ">
+            <label for="quantite">Quantité distribuée{{ alimentChoisi ? ' (' + alimentChoisi.unite + ')' : '' }}</label>
+            <input id="quantite" name="quantite" type="number" min="0.01" step="0.01" required
+                   [(ngModel)]="activite.quantite" #quantite="ngModel" [class.invalide]="invalide(quantite)" />
+            @if (auth.estFinancier && coutEstime !== null) {
+              <div class="aide">Coût estimé : {{ coutEstime | ar }}, au coût moyen du stock.</div>
+            }
+            <div class="erreur-champ">{{ message(quantite) }}</div>
+          </div>
+        }
+      }
+      <div class="champ">
+        <label for="valeur_numerique">Valeur mesurée</label>
+        <input id="valeur_numerique" name="valeur_numerique" type="number" step="0.01"
+               [(ngModel)]="activite.valeur_numerique" #valeurNumerique="ngModel" />
+        <div class="aide">Poids, volume, effectif… selon le type.</div>
+        <div class="erreur-champ">{{ message(valeurNumerique) }}</div>
+      </div>
+      @if (auth.estFinancier && !(estAlimentation && activite.intrant_id)) {
+        <div class="champ">
+          <label for="cout">Coût</label>
+          <input id="cout" name="cout" type="number" min="0" step="100" [(ngModel)]="activite.cout"
+                 #cout="ngModel" />
+          @if (estAlimentation) {
+            <div class="aide">Génère une dépense d'alimentation, répartie entre les animaux nourris.</div>
+          } @else {
+            <div class="aide">Indicatif : seuls une distribution d'aliment et un soin génèrent une dépense.</div>
+          }
+          <div class="erreur-champ">{{ message(cout) }}</div>
+        </div>
+      }
+      <div class="champ" style="grid-column:1/-1">
+        <label for="description">Description</label>
+        <input id="description" name="description" [(ngModel)]="activite.description"
+               #description="ngModel" />
+        <div class="erreur-champ">{{ message(description) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/activites">Annuler</a>
+    </div>
+  </form>
+</div>

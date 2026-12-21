@@ -1,0 +1,27 @@
+<div class="anneau">
+  <svg viewBox="0 0 120 120" role="img" [attr.aria-label]="titre()">
+    <circle cx="60" cy="60" [attr.r]="rayon" class="fond" />
+    @for (segment of segments(); track segment.libelle) {
+      <circle
+        cx="60" cy="60" [attr.r]="rayon" class="segment"
+        [attr.stroke]="segment.couleur"
+        [attr.stroke-dasharray]="segment.longueur + ' ' + (circonference - segment.longueur)"
+        [attr.stroke-dashoffset]="segment.decalage"
+        transform="rotate(-90 60 60)">
+        <title>{{ segment.libelle }} : {{ segment.texte ?? segment.valeur }} ({{ segment.pourcentage }} %)</title>
+      </circle>
+    }
+    <text x="60" y="58" class="centre-valeur">{{ centreValeur() }}</text>
+    <text x="60" y="73" class="centre-libelle">{{ centreLibelle() }}</text>
+  </svg>
+
+  <ul class="legende">
+    @for (part of parts(); track part.libelle) {
+      <li>
+        <span class="pastille" [style.background]="part.couleur"></span>
+        <span class="nom">{{ part.libelle }}</span>
+        <span class="valeur">{{ part.texte ?? part.valeur }}</span>
+      </li>
+    }
+  </ul>
+</div>

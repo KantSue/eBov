@@ -1,0 +1,58 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>
+    Alertes
+    @if (liste()?.meta?.non_lues) {
+      <span class="badge b-emise">{{ liste()?.meta?.non_lues }} non lues</span>
+    }
+  </h1>
+  <div class="actions">
+    <button type="button" class="btn" (click)="toutLire()">
+      <app-icone nom="valide" />Tout marquer comme lu
+    </button>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="nonLuesSeulement" (ngModelChange)="charger()"
+             name="nonLuesSeulement" ngDefaultControl />
+      <span>Non lues seulement</span>
+    </label>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr><th class="date">Reçue</th><th>Alerte</th><th>Type</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (n of notifications(); track n.id) {
+            <tr [class.ligne-alerte]="n.lue_le === null">
+              <td class="date">
+                <span class="jour">{{ n.recue_le | date: 'dd/MM/yyyy' }}</span>
+                <span class="heure">{{ n.recue_le | date: 'HH:mm' }}</span>
+              </td>
+              <td>{{ texte(n) }}</td>
+              <td class="discret">{{ n.type }}</td>
+              <td class="actions-ligne">
+                @if (n.lue_le === null) {
+                  <button type="button" class="btn btn-petit" (click)="lire(n)">
+                    <app-icone nom="valide" />Lu
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vide">Aucune alerte</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

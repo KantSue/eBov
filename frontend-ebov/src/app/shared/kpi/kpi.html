@@ -1,0 +1,12 @@
+<div class="kpi" [class]="couleur()">
+  <span class="kpi-icone"><app-icone [nom]="icone()" /></span>
+  <div class="kpi-corps">
+    <span class="valeur">{{ valeur() }}</span>
+    <div class="kpi-bas">
+      <span class="libelle">{{ libelle() }}</span>
+      @if (note()) {
+        <span class="note">{{ note() }}</span>
+      }
+    </div>
+  </div>
+</div>

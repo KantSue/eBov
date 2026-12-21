@@ -1,0 +1,84 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Équipe</h1>
+  <div class="actions">
+    <a class="btn btn-primaire" routerLink="/equipe/nouveau">
+      <app-icone nom="plus" />Nouveau compte
+    </a>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <div class="recherche">
+      <app-icone nom="recherche" />
+      <input [(ngModel)]="recherche" name="recherche" (keyup.enter)="appliquer()"
+             placeholder="Nom ou email…" />
+    </div>
+    <select [(ngModel)]="role" name="role" (ngModelChange)="appliquer()">
+      <option value="">Tous les rôles</option>
+      @for (r of roles; track r) {
+        <option [value]="r">{{ r | libelle }}</option>
+      }
+    </select>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="actifsSeulement" name="actifsSeulement"
+             (ngModelChange)="appliquer()" />
+      <span>Actifs seulement</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>État</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (m of membres(); track m.id) {
+            <tr>
+              <td>
+                <span class="fort">{{ m.nom }}</span>
+                @if (estMoi(m)) {
+                  <span class="discret">(vous)</span>
+                }
+              </td>
+              <td>{{ m.email }}</td>
+              <td>{{ m.telephone ?? '—' }}</td>
+              <td><app-badge [statut]="m.role" /></td>
+              <td>
+                @if (m.actif) {
+                  <span class="badge b-en_lactation">Actif</span>
+                } @else {
+                  <span class="badge b-inactive">Désactivé</span>
+                }
+              </td>
+              <td class="actions-ligne">
+                <a class="btn btn-petit btn-icone" title="Modifier"
+                   [routerLink]="['/equipe', m.id, 'modifier']">
+                  <app-icone nom="modifier" />
+                </a>
+                @if (!estMoi(m)) {
+                  <button type="button" class="btn btn-petit"
+                          [class.btn-danger]="m.actif"
+                          (click)="basculerActivation(m)">
+                    {{ m.actif ? 'Désactiver' : 'Réactiver' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucun compte</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

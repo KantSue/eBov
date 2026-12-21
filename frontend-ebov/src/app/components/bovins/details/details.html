@@ -1,0 +1,204 @@
+<app-messages [erreur]="erreur()" />
+
+@if (dossier(); as d) {
+  <div class="entete">
+    <h1>
+      {{ d.bovin.numero_boucle }}
+      @if (d.bovin.nom) {
+        <span class="discret">{{ d.bovin.nom }}</span>
+      }
+      <app-badge [statut]="d.bovin.statut" />
+    </h1>
+    <div class="actions">
+      @if (auth.estSoignant) {
+        <a class="btn" [routerLink]="['/traitements/nouveau']" [queryParams]="{ bovin: d.bovin.id }">
+          <app-icone nom="soin" />Soigner
+        </a>
+      }
+      @if (auth.estTrayeur) {
+        <a class="btn" [routerLink]="['/productions/nouveau']" [queryParams]="{ bovin: d.bovin.id }">
+          <app-icone nom="lait" />Saisir une traite
+        </a>
+      }
+      @if (auth.estEleveur) {
+        <a class="btn btn-primaire" [routerLink]="['/bovins', d.bovin.id, 'modifier']">
+          <app-icone nom="modifier" />Modifier
+        </a>
+      }
+    </div>
+  </div>
+
+  @if (d.sous_delai_attente) {
+    <div class="message message-attention">
+      <app-icone nom="alerte" />
+      <span>Le lait de cet animal est écarté : un délai d'attente est en cours.</span>
+    </div>
+  }
+
+  <div class="grille-2">
+    <div class="carte">
+      <h2>Fiche</h2>
+      <dl class="details">
+        <dt>Race</dt><dd>{{ d.bovin.race }}</dd>
+        <dt>Sexe</dt><dd>{{ d.bovin.sexe | libelle }}</dd>
+        <dt>Naissance</dt>
+        <dd>
+          {{ d.bovin.date_naissance | date: 'dd/MM/yyyy' }}
+          @if (d.bovin.age_mois !== null) {
+            <span class="discret">({{ d.bovin.age_mois }} mois)</span>
+          }
+        </dd>
+        <dt>Unité</dt>
+        <dd>
+          @if (d.bovin.unite_production; as u) {
+            <a [routerLink]="['/unites-production', u.id]">{{ u.code }} · {{ u.nom }}</a>
+          } @else {
+            —
+          }
+        </dd>
+        <dt>Rang de lactation</dt><dd>{{ d.bovin.rang_lactation }}</dd>
+        <dt>Dernier vêlage</dt>
+        <dd>
+          {{ d.bovin.date_dernier_velage ? (d.bovin.date_dernier_velage | date: 'dd/MM/yyyy') : '—' }}
+          @if (d.bovin.jours_lactation !== null) {
+            <span class="discret">({{ d.bovin.jours_lactation }} jours de lactation)</span>
+          }
+        </dd>
+        <dt>Mère</dt>
+        <dd>
+          @if (d.bovin.mere_id) {
+            <a [routerLink]="['/bovins', d.bovin.mere_id]">Fiche de la mère</a>
+          } @else {
+            Inconnue
+          }
+        </dd>
+      </dl>
+    </div>
+
+    <div class="carte">
+      <h2>Descendance</h2>
+      <div class="table-defilante">
+        <table>
+          <thead>
+            <tr><th>Boucle</th><th>Naissance</th><th>Sexe</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (veau of d.descendants; track veau.id) {
+              <tr>
+                <td><a class="fort" [routerLink]="['/bovins', veau.id]">{{ veau.numero_boucle }}</a></td>
+                <td class="date">{{ veau.date_naissance | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ veau.sexe | libelle }}</td>
+                <td><app-badge [statut]="veau.statut" /></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="vide">Aucun descendant</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <h2>Dernières traites</h2>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Moment</th><th class="nombre">Litres</th>
+            <th>Matière grasse</th><th>Protéine</th><th>État</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of d.productions_recentes; track p.id) {
+            <tr [class.ligne-annulee]="p.annulee">
+              <td class="date">{{ p.date | date: 'dd/MM/yyyy' }}</td>
+              <td><app-badge [statut]="p.moment" /></td>
+              <td class="nombre fort">{{ p.litres | litres }}</td>
+              <td>{{ p.taux_matiere_grasse !== null ? p.taux_matiere_grasse + ' %' : '—' }}</td>
+              <td>{{ p.taux_proteine !== null ? p.taux_proteine + ' %' : '—' }}</td>
+              <td>
+                @if (p.annulee) {
+                  <span class="badge b-annulee">Annulée</span>
+                } @else if (p.lait_ecarte) {
+                  <span class="badge b-tarie" [title]="p.motif_ecart ?? ''">Écarté</span>
+                } @else {
+                  <span class="badge b-en_lactation">Collectable</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucune traite enregistrée</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="carte">
+    <h2>Soins</h2>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Motif</th><th>Intrant</th><th>Dose</th>
+            <th>Fin du délai</th><th class="nombre">Coût</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of d.traitements; track t.id) {
+            <tr [class.ligne-alerte]="t.lait_ecarte_actuellement">
+              <td class="date">{{ t.date | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="fort">{{ t.motif }}</span>
+                @if (t.diagnostic) {
+                  <div class="discret">{{ t.diagnostic }}</div>
+                }
+              </td>
+              <td>{{ t.intrant?.nom ?? '—' }}</td>
+              <td>{{ t.dose ?? '—' }}</td>
+              <td class="date" [class.ecarte]="t.lait_ecarte_actuellement">
+                {{ t.fin_delai_attente ? (t.fin_delai_attente | date: 'dd/MM/yyyy') : '—' }}
+              </td>
+              <td class="nombre">{{ t.cout | ar }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucun soin enregistré</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (d.alimentation; as alim) {
+    <div class="carte">
+      <h2>Alimentation</h2>
+      <dl class="details">
+        <dt>Coût alimentaire</dt><dd class="fort">{{ alim.cout | ar }}</dd>
+        <dt>Lait collectable</dt>
+        <dd>{{ alim.litres_collectables > 0 ? (alim.litres_collectables | litres) : '—' }}</dd>
+        <dt>Coût par litre</dt>
+        <dd>{{ alim.cout_par_litre !== null ? (alim.cout_par_litre | ar) : '—' }}</dd>
+      </dl>
+      <div class="table-defilante">
+        <table>
+          <thead>
+            <tr><th>Aliment</th><th class="nombre">Quantité</th><th class="nombre">Coût</th></tr>
+          </thead>
+          <tbody>
+            @for (a of alim.aliments; track a.intrant_id) {
+              <tr>
+                <td>{{ a.nom }}</td>
+                <td class="nombre">{{ a.quantite !== null ? (a.quantite | nombre) + ' ' + (a.unite ?? '') : '—' }}</td>
+                <td class="nombre">{{ a.cout | ar }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="vide">Aucune distribution d'aliment</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="aide">Sa part des repas de groupe est comptée avec ses rations individuelles.</p>
+    </div>
+  }
+}

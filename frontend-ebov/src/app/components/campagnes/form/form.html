@@ -1,0 +1,79 @@
+<div class="entete">
+  <h1>{{ campagneId() ? 'Modifier la campagne' : 'Nouvelle campagne' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" [(ngModel)]="campagne.nom" required #nom="ngModel"
+               placeholder="Lactation 2026" [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="unite_production_id">Unité de production</label>
+        <select id="unite_production_id" name="unite_production_id"
+                [(ngModel)]="campagne.unite_production_id" required #uniteProductionId="ngModel"
+                [class.invalide]="invalide(uniteProductionId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (u of unites(); track u.id) {
+            <option [ngValue]="u.id">{{ u.code }} · {{ u.nom }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(uniteProductionId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="type_production">Type de production</label>
+        <select id="type_production" name="type_production" [(ngModel)]="campagne.type_production"
+                required #typeProduction="ngModel">
+          @for (t of typesProduction; track t) {
+            <option [value]="t">{{ t | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(typeProduction) }}</div>
+      </div>
+      <div class="champ">
+        <label for="statut">Statut</label>
+        <select id="statut" name="statut" [(ngModel)]="campagne.statut" required #statut="ngModel">
+          @for (s of statuts; track s) {
+            <option [value]="s">{{ s | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(statut) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date_debut">Début</label>
+        <input id="date_debut" name="date_debut" type="date" [(ngModel)]="campagne.date_debut"
+               required #dateDebut="ngModel" [class.invalide]="invalide(dateDebut)" />
+        <div class="erreur-champ">{{ message(dateDebut) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date_fin_prevue">Fin prévue</label>
+        <input id="date_fin_prevue" name="date_fin_prevue" type="date"
+               [(ngModel)]="campagne.date_fin_prevue" required #dateFinPrevue="ngModel"
+               [class.invalide]="invalide(dateFinPrevue)" />
+        <div class="aide">Doit être postérieure au début.</div>
+        <div class="erreur-champ">{{ message(dateFinPrevue) }}</div>
+      </div>
+      <div class="champ">
+        <label for="objectif_litres">Objectif (litres)</label>
+        <input id="objectif_litres" name="objectif_litres" type="number" min="0" step="10"
+               [(ngModel)]="campagne.objectif_litres" #objectifLitres="ngModel" />
+        <div class="erreur-champ">{{ message(objectifLitres) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" [routerLink]="urlAnnulation()">Annuler</a>
+    </div>
+  </form>
+</div>

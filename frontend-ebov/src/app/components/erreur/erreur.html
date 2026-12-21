@@ -1,0 +1,13 @@
+<div class="carte" style="max-width:560px">
+  <div class="erreur-code">{{ statut() }}</div>
+  <h1 style="margin:0 0 12px">{{ titre() }}</h1>
+  <p class="discret">{{ message() }}</p>
+  <div class="boutons">
+    <button type="button" class="btn" (click)="retour()">
+      <app-icone nom="retour" />Retour
+    </button>
+    <a class="btn btn-primaire" routerLink="/">
+      <app-icone nom="accueil" />Accueil
+    </a>
+  </div>
+</div>

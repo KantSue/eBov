@@ -1,0 +1,77 @@
+<div class="entete">
+  <h1>{{ uniteId() ? "Modifier l'unité" : 'Nouvelle unité de production' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="code">Code</label>
+        <input id="code" name="code" [(ngModel)]="unite.code" required #code="ngModel"
+               placeholder="ET-01" [class.invalide]="invalide(code)" />
+        <div class="erreur-champ">{{ message(code) }}</div>
+      </div>
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" [(ngModel)]="unite.nom" required #nom="ngModel"
+               [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="type">Type</label>
+        <select id="type" name="type" [(ngModel)]="unite.type" required #type="ngModel">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(type) }}</div>
+      </div>
+      <div class="champ">
+        <label for="etat">État</label>
+        <select id="etat" name="etat" [(ngModel)]="unite.etat" required #etat="ngModel">
+          @for (e of etats; track e) {
+            <option [value]="e">{{ e | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(etat) }}</div>
+      </div>
+      <div class="champ">
+        <label for="capacite">Capacité</label>
+        <input id="capacite" name="capacite" type="number" min="0" [(ngModel)]="unite.capacite"
+               #capacite="ngModel" />
+        <div class="aide">Nombre d'animaux que l'unité peut accueillir.</div>
+        <div class="erreur-champ">{{ message(capacite) }}</div>
+      </div>
+      <div class="champ">
+        <label for="superficie_ha">Superficie (ha)</label>
+        <input id="superficie_ha" name="superficie_ha" type="number" min="0" step="0.01"
+               [(ngModel)]="unite.superficie_ha" #superficieHa="ngModel" />
+        <div class="erreur-champ">{{ message(superficieHa) }}</div>
+      </div>
+      <div class="champ">
+        <label for="localisation">Localisation</label>
+        <input id="localisation" name="localisation" [(ngModel)]="unite.localisation"
+               #localisation="ngModel" />
+        <div class="erreur-champ">{{ message(localisation) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date_creation">Date de création</label>
+        <input id="date_creation" name="date_creation" type="date" [(ngModel)]="unite.date_creation"
+               required #dateCreation="ngModel" [class.invalide]="invalide(dateCreation)" />
+        <div class="erreur-champ">{{ message(dateCreation) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" [routerLink]="urlAnnulation()">Annuler</a>
+    </div>
+  </form>
+</div>

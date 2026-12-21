@@ -1,0 +1,192 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Tableau de bord</h1>
+  <div class="actions">
+    <button type="button" class="btn btn-petit" (click)="charger()">
+      <app-icone nom="horloge" />Actualiser
+    </button>
+  </div>
+</div>
+
+@if (chargement() && !donnees()) {
+  <p class="vide">Chargement…</p>
+} @else if (donnees(); as d) {
+  <p class="sous-titre">
+    <app-icone nom="horloge" />Calculé le {{ d.calcule_a | date: 'dd/MM/yyyy à HH:mm' }}
+  </p>
+
+  @if (!d.alertes.integrite) {
+    <div class="message message-erreur">
+      <app-icone nom="alerte" />
+      <span>
+        Une chaîne d'empreintes n'est plus intacte.
+        <a routerLink="/integrite">Voir le rapport d'intégrité</a>
+      </span>
+    </div>
+  }
+
+  <div class="grille">
+    <app-kpi icone="lait" libelle="Traite du jour" couleur="ok"
+             [valeur]="litres(d.production.litres_aujourdhui)"
+             [note]="litres(d.production.litres_collectables_aujourdhui) + ' collectables'" />
+    <app-kpi icone="bovin" libelle="Vaches en lactation" couleur="info"
+             [valeur]="d.troupeau.en_lactation"
+             [note]="d.troupeau.effectif + ' au total'" />
+    <app-kpi icone="balance" libelle="Moyenne par vache"
+             [valeur]="litres(d.production.moyenne_par_vache)"
+             [note]="d.production.vaches_traites + ' traites'" />
+    <app-kpi icone="stock" libelle="Stocks en alerte"
+             [couleur]="d.stocks.en_alerte > 0 ? 'alerte' : ''"
+             [valeur]="d.stocks.en_alerte"
+             [note]="d.stocks.references + ' références'" />
+  </div>
+
+  <div class="grille-graphiques">
+    <div class="carte">
+      <div class="carte-entete">
+        <h2>Production des 14 derniers jours</h2>
+        <span class="discret">{{ litres(d.production.litres_mois) }} ce mois</span>
+      </div>
+      <app-graphique-colonnes
+        [series]="seriesProduction"
+        [colonnes]="colonnesProduction()"
+        unite="L"
+        titre="Litres de lait produits par jour sur les 14 derniers jours" />
+    </div>
+
+    <div class="carte">
+      <h2>Composition du troupeau</h2>
+      <app-graphique-anneau
+        [parts]="partsTroupeau()"
+        centreLibelle="animaux"
+        [centreValeur]="d.troupeau.effectif"
+        titre="Répartition du troupeau par statut" />
+    </div>
+  </div>
+
+  <div class="grille-duo">
+    @if (auth.estFinancier) {
+      <div class="carte">
+        <div class="carte-entete">
+          <h2>Marge du mois</h2>
+          <a routerLink="/finance">Détail</a>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="kpi-icone"><app-icone nom="vente" /></span>
+            <span class="libelle">Recettes</span>
+            <span class="valeur">{{ d.finances.recettes | ar }}</span>
+          </div>
+          <div class="stat">
+            <span class="kpi-icone"><app-icone nom="argent" /></span>
+            <span class="libelle">Dépenses</span>
+            <span class="valeur">{{ d.finances.depenses | ar }}</span>
+          </div>
+          <div class="stat" [class.alerte]="d.finances.marge < 0">
+            <span class="kpi-icone"><app-icone nom="balance" /></span>
+            <span class="libelle">Marge</span>
+            <span class="valeur">{{ d.finances.marge | ar }}</span>
+          </div>
+        </div>
+
+        <h2 style="margin-top:18px">Recettes et dépenses</h2>
+        @for (ligne of comparaison(); track ligne.libelle) {
+          <div class="barre-ligne">
+            <span>{{ ligne.libelle }}</span>
+            <span class="barre"><div [style.width.%]="ligne.part" [style.background]="ligne.couleur"></div></span>
+            <span class="nombre">{{ ligne.montant | ar }}</span>
+          </div>
+        }
+
+        @if (categories().length > 0) {
+          <h2 style="margin-top:18px">Où part l'argent</h2>
+          <app-graphique-anneau
+            [parts]="partsDepenses()"
+            centreLibelle="catégories"
+            [centreValeur]="categories().length"
+            titre="Répartition des dépenses du mois par catégorie" />
+        }
+      </div>
+    }
+  </div>
+
+  @if (d.alertes.stocks_critiques.length > 0) {
+    <div class="carte">
+      <h2>Stocks à reconstituer</h2>
+      <div class="table-defilante">
+        <table>
+          <thead>
+            <tr><th>Intrant</th><th class="nombre">Disponible</th><th class="nombre">Seuil</th></tr>
+          </thead>
+          <tbody>
+            @for (intrant of d.alertes.stocks_critiques; track intrant.id) {
+              <tr class="ligne-alerte">
+                <td><a class="fort" [routerLink]="['/intrants', intrant.id]">{{ intrant.nom }}</a></td>
+                <td class="nombre">{{ nombre(intrant.quantite_disponible) }} {{ intrant.unite }}</td>
+                <td class="nombre discret">{{ nombre(intrant.seuil_alerte) }} {{ intrant.unite }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <div class="carte">
+    <div class="carte-entete">
+      <h2>Dernières activités</h2>
+      <a routerLink="/activites">Tout voir</a>
+    </div>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr><th class="date">Date</th><th>Type</th><th>Animal</th><th>Responsable</th></tr>
+        </thead>
+        <tbody>
+          @for (activite of d.activites_recentes; track activite.id) {
+            <tr>
+              <td class="date">{{ activite.date | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="fort">{{ activite.type | libelle }}</span>
+                @if (activite.description) {
+                  <div class="discret">{{ activite.description }}</div>
+                }
+              </td>
+              <td>{{ activite.bovin ?? '—' }}</td>
+              <td class="discret">{{ activite.responsable ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vide">Aucune activité enregistrée</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (auth.estFinancier && d.meilleures_campagnes.length > 0) {
+    <div class="carte">
+      <div class="carte-entete">
+        <h2>Campagnes les plus rentables</h2>
+        <a routerLink="/campagnes">Tout voir</a>
+      </div>
+      <div class="table-defilante">
+        <table>
+          <thead>
+            <tr><th>Campagne</th><th class="nombre">Litres</th><th class="nombre">Marge</th><th class="nombre">Par litre</th></tr>
+          </thead>
+          <tbody>
+            @for (ligne of d.meilleures_campagnes; track ligne.campagne) {
+              <tr>
+                <td class="fort">{{ ligne.campagne }}</td>
+                <td class="nombre">{{ litres(ligne.litres_collectables) }}</td>
+                <td class="nombre">{{ ligne.marge | ar }}</td>
+                <td class="nombre">{{ ligne.marge_par_litre | ar }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

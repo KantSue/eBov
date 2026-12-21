@@ -1,0 +1,92 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+@if (recette(); as r) {
+  <div class="entete">
+    <h1>
+      Bon n° {{ r.id }}
+      <app-badge [statut]="r.statut" />
+    </h1>
+    <div class="actions">
+      @if (auth.estFinancier && estBrouillon()) {
+        <a class="btn" [routerLink]="['/recettes', r.id, 'modifier']">
+          <app-icone nom="modifier" />Modifier
+        </a>
+        <button type="button" class="btn btn-succes" (click)="emettre()">
+          <app-icone nom="qr" />Émettre
+        </button>
+        <button type="button" class="btn btn-danger" (click)="supprimer()">
+          <app-icone nom="supprimer" />Supprimer
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="grille-2">
+    <div class="carte">
+      <h2>Vente</h2>
+      <dl class="details">
+        <dt>Client</dt>
+        <dd>
+          @if (r.client; as c) {
+            <a [routerLink]="['/clients', c.id, 'modifier']">{{ c.nom }}</a>
+            <app-badge [statut]="c.type" />
+          } @else {
+            Client #{{ r.client_id }}
+          }
+        </dd>
+        <dt>Date</dt><dd>{{ r.date | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Nature</dt><dd>{{ r.type | libelle }}</dd>
+        <dt>Quantité</dt><dd>{{ r.quantite !== null ? (r.quantite | nombre) : '—' }}</dd>
+        <dt>Prix unitaire</dt>
+        <dd>{{ r.prix_unitaire !== null ? (r.prix_unitaire | ar) : '—' }}</dd>
+        <dt>Montant</dt><dd class="fort">{{ r.montant | ar }}</dd>
+        <dt>Paiement</dt>
+        <dd>{{ r.mode_paiement ? (r.mode_paiement | libelle) : 'Non encaissé' }}</dd>
+        @if (r.reference_paiement) {
+          <dt>Référence</dt><dd>{{ r.reference_paiement }}</dd>
+        }
+      </dl>
+    </div>
+
+    <div class="carte">
+      <h2>Preuve</h2>
+      @if (r.signature; as signature) {
+        <app-preuve-bon [signature]="signature" [documentSigne]="r.document_signe ?? null" [lien]="lienVerification()" [jeton]="r.qr_code" />
+      } @else {
+        <p class="vide">
+          Ce bon est encore un brouillon : il n'est ni signé, ni vérifiable par le client.
+        </p>
+      }
+    </div>
+  </div>
+
+  @if (auth.estFinancier && estEmise()) {
+    <div class="carte formulaire">
+      <h2>Encaisser</h2>
+      <form (ngSubmit)="encaisser()">
+        <div class="champs">
+          <div class="champ">
+            <label for="mode_paiement">Mode de paiement</label>
+            <select id="mode_paiement" name="mode_paiement"
+                    [(ngModel)]="encaissement.mode_paiement" required>
+              @for (m of modesPaiement; track m) {
+                <option [value]="m">{{ m | libelle }}</option>
+              }
+            </select>
+          </div>
+          <div class="champ">
+            <label for="reference_paiement">Référence</label>
+            <input id="reference_paiement" name="reference_paiement"
+                   [(ngModel)]="encaissement.reference_paiement" />
+            <div class="aide">Chiffrée en base, affichée aux seuls rôles financiers.</div>
+          </div>
+        </div>
+        <div class="boutons">
+          <button type="submit" class="btn-primaire">
+            <app-icone nom="argent" />Enregistrer le paiement
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+}

@@ -1,0 +1,18 @@
+@if (succes() && !succesFerme()) {
+  <div class="message message-succes">
+    <app-icone nom="valide" />
+    <span>{{ succes() }}</span>
+    <button type="button" class="message-fermer" title="Fermer" (click)="succesFerme.set(true)">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+}
+@if (erreur() && !erreurFerme()) {
+  <div class="message message-erreur">
+    <app-icone nom="alerte" />
+    <span>{{ erreur() }}</span>
+    <button type="button" class="message-fermer" title="Fermer" (click)="erreurFerme.set(true)">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+}

@@ -1,0 +1,85 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Dépenses</h1>
+  <div class="actions">
+    <a class="btn btn-primaire" routerLink="/depenses/nouveau">
+      <app-icone nom="plus" />Nouvelle dépense
+    </a>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <select [(ngModel)]="categorie" name="categorie" (ngModelChange)="appliquer()">
+      <option value="">Toutes les catégories</option>
+      @for (c of categories; track c) {
+        <option [value]="c">{{ c | libelle }}</option>
+      }
+    </select>
+    <span class="periode">
+      <input type="date" [(ngModel)]="depuis" name="depuis" (ngModelChange)="appliquer()" title="Du" />
+      →
+      <input type="date" [(ngModel)]="jusqua" name="jusqua" (ngModelChange)="appliquer()" title="Au" />
+    </span>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="saisiesManuelles" name="saisiesManuelles"
+             (ngModelChange)="appliquer()" />
+      <span>Saisies manuelles seulement</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Catégorie</th><th>Description</th>
+            <th class="nombre">Montant</th><th>Origine</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of depenses(); track d.id) {
+            <tr>
+              <td class="date">{{ d.date | date: 'dd/MM/yyyy' }}</td>
+              <td><app-badge [statut]="d.categorie" /></td>
+              <td>{{ d.description ?? '—' }}</td>
+              <td class="nombre fort">{{ d.montant | ar }}</td>
+              <td>
+                @if (d.generee_automatiquement) {
+                  <span class="discret" title="Issue d'un soin ou d'une opération technique">
+                    Automatique
+                  </span>
+                } @else {
+                  <span class="discret">Saisie</span>
+                }
+              </td>
+              <td class="actions-ligne">
+                @if (!d.generee_automatiquement) {
+                  <a class="btn btn-petit btn-icone" title="Modifier"
+                     [routerLink]="['/depenses', d.id, 'modifier']">
+                    <app-icone nom="modifier" />
+                  </a>
+                  @if (auth.estGerant) {
+                    <button type="button" class="btn btn-petit btn-icone btn-danger" title="Supprimer"
+                            (click)="supprimer(d)">
+                      <app-icone nom="supprimer" />
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vide">Aucune dépense</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

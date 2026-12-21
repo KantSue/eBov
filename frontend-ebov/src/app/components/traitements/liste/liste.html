@@ -1,0 +1,76 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Soins</h1>
+  @if (auth.estSoignant) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/traitements/nouveau">
+        <app-icone nom="plus" />Nouveau soin
+      </a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <span class="periode">
+      <span class="periode-titre">Période</span>
+      <input type="date" [(ngModel)]="dateDebut" name="dateDebut" (ngModelChange)="appliquer()" title="Du" />
+      →
+      <input type="date" [(ngModel)]="dateFin" name="dateFin" (ngModelChange)="appliquer()" title="Au" />
+    </span>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="sousDelaiAttente" name="sousDelaiAttente"
+             (ngModelChange)="appliquer()" />
+      <span>Lait actuellement écarté</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Animal</th><th>Motif</th><th>Intrant</th>
+            <th>Dose</th><th>Fin du délai</th><th class="nombre">Coût</th><th>Auteur</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of traitements(); track t.id) {
+            <tr [class.ligne-alerte]="t.lait_ecarte_actuellement">
+              <td class="date">{{ t.date | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                @if (t.bovin; as b) {
+                  <a class="fort" [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a>
+                } @else {
+                  <span class="id">#{{ t.bovin_id }}</span>
+                }
+              </td>
+              <td>
+                <span class="fort">{{ t.motif }}</span>
+                @if (t.diagnostic) {
+                  <div class="discret">{{ t.diagnostic }}</div>
+                }
+              </td>
+              <td>{{ t.intrant?.nom ?? '—' }}</td>
+              <td>{{ t.dose ?? '—' }}</td>
+              <td class="date" [class.ecarte]="t.lait_ecarte_actuellement">
+                {{ t.fin_delai_attente ? (t.fin_delai_attente | date: 'dd/MM/yyyy') : '—' }}
+              </td>
+              <td class="nombre">{{ t.cout | ar }}</td>
+              <td class="discret">{{ t.auteur?.nom ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vide">Aucun soin</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

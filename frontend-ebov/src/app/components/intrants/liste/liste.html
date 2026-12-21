@@ -1,0 +1,76 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Stocks</h1>
+  @if (auth.estEleveur) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/intrants/nouveau">
+        <app-icone nom="plus" />Nouvel intrant
+      </a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <div class="recherche">
+      <app-icone nom="recherche" />
+      <input [(ngModel)]="recherche" name="recherche" (keyup.enter)="appliquer()"
+             placeholder="Rechercher…" />
+    </div>
+    <select [(ngModel)]="categorie" name="categorie" (ngModelChange)="appliquer()">
+      <option value="">Toutes les catégories</option>
+      @for (c of categories; track c) {
+        <option [value]="c">{{ c | libelle }}</option>
+      }
+    </select>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="enAlerte" name="enAlerte" (ngModelChange)="appliquer()" />
+      <span>Sous le seuil d'alerte</span>
+    </label>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Intrant</th><th>Catégorie</th>
+            <th class="nombre">Disponible</th><th class="nombre">Seuil</th>
+            <th class="centre">Délai lait</th>
+            @if (auth.estFinancier) {
+              <th class="nombre">Coût unitaire</th><th class="nombre">Valeur</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of intrants(); track i.id) {
+            <tr [class.ligne-alerte]="i.en_alerte">
+              <td><a class="fort" [routerLink]="['/intrants', i.id]">{{ i.nom }}</a></td>
+              <td>{{ i.categorie | libelle }}</td>
+              <td class="nombre" [class.ecarte]="i.en_alerte">
+                {{ i.quantite_disponible | nombre }} {{ i.unite }}
+              </td>
+              <td class="nombre discret">{{ i.seuil_alerte | nombre }} {{ i.unite }}</td>
+              <td class="centre">
+                {{ i.delai_attente_lait_jours !== null ? i.delai_attente_lait_jours + ' j' : '—' }}
+              </td>
+              @if (auth.estFinancier) {
+                <td class="nombre">{{ i.cout_unitaire_moyen | ar }}</td>
+                <td class="nombre fort">{{ i.valeur_stock | ar }}</td>
+              }
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="auth.estFinancier ? 7 : 5" class="vide">Aucun intrant</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

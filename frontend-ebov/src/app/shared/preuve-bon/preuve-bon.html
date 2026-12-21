@@ -1,0 +1,110 @@
+<div class="sceau" [class.altere]="etat() === 'altere'" [class.attente]="etat() === 'verification' || etat() === 'erreur'">
+  <span class="sceau-icone"><app-icone [nom]="etat() === 'altere' ? 'alerte' : 'bouclier'" /></span>
+  <div class="sceau-texte">
+    @switch (etat()) {
+      @case ('authentique') {
+        <strong>Bon authentique et intact</strong>
+        <span class="sceau-detail">Signature vérifiée à l'instant · {{ libelleAlgorithme() }}</span>
+      }
+      @case ('altere') {
+        <strong>Bon altéré : ne pas l'accepter</strong>
+        <span class="sceau-detail">
+          Le contenu ne correspond plus à la signature.
+          @if (controles(); as c) {
+            Signature {{ c.signature ? 'valide' : 'invalide' }} · chaînage {{ c.chainage ? 'intact' : 'rompu' }}.
+          }
+        </span>
+      }
+      @case ('erreur') {
+        <strong>Vérification impossible</strong>
+        <span class="sceau-detail">Le service de vérification n'a pas répondu.</span>
+      }
+      @default {
+        <strong>Vérification en cours…</strong>
+        <span class="sceau-detail">Contrôle de la signature avec la clé publique de l'exploitation.</span>
+      }
+    }
+  </div>
+  <button type="button" class="btn btn-petit" (click)="reverifier()">
+    <app-icone nom="horloge" />Revérifier
+  </button>
+</div>
+
+<ol class="etapes-preuve">
+  <li>
+    <span class="rond">1</span>
+    <div class="corps">
+      <h3>Le contenu est figé</h3>
+      <p>Ces informations sont gravées dans le document. Si l'une d'elles change, la preuve devient invalide.</p>
+      @if (document(); as d) {
+        <div class="garanties">
+          @if (d.montant) { <span class="puce"><small>Montant</small>{{ +d.montant | ar }}</span> }
+          @if (d.quantite) { <span class="puce"><small>Quantité</small>{{ d.quantite }}</span> }
+          @if (d.prix_unitaire) { <span class="puce"><small>Prix unitaire</small>{{ +d.prix_unitaire | ar }}</span> }
+          @if (d.date) { <span class="puce"><small>Date</small>{{ d.date | date: 'dd/MM/yyyy' }}</span> }
+          @if (d.type) { <span class="puce"><small>Nature</small>{{ d.type | libelle }}</span> }
+        </div>
+      }
+    </div>
+  </li>
+
+  <li>
+    <span class="rond">2</span>
+    <div class="corps">
+      <h3>Le document reçoit une empreinte</h3>
+      <p>Une empreinte unique résume tout le contenu. Le moindre caractère modifié change complètement ce motif.</p>
+      <div class="empreinte-visuelle">
+        <svg viewBox="0 0 5 5" role="img" aria-label="Empreinte visuelle du document">
+          @for (cellule of motif(); track $index) {
+            <rect [attr.x]="cellule.x" [attr.y]="cellule.y" width="1" height="1" [attr.fill]="cellule.ton ? 'var(--vert)' : 'var(--vert-clair)'" />
+          }
+        </svg>
+        <code>{{ empreinteCourte() }}</code>
+      </div>
+    </div>
+  </li>
+
+  <li>
+    <span class="rond">3</span>
+    <div class="corps">
+      <h3>L'exploitation signe</h3>
+      <p>L'empreinte est scellée avec la clé privée de l'exploitation. Elle seule peut produire cette signature ({{ tailleSignature() }} caractères).</p>
+    </div>
+  </li>
+
+  <li>
+    <span class="rond">4</span>
+    <div class="corps">
+      <h3>Le client vérifie sans compte</h3>
+      <p>Il scanne le code ou ouvre le lien : la signature est contrôlée avec la clé publique.</p>
+      @if (qr(); as q) {
+        <div class="verification">
+          <svg class="qr" [attr.viewBox]="'-2 -2 ' + (q.taille + 4) + ' ' + (q.taille + 4)" role="img" aria-label="QR code du lien de vérification" shape-rendering="crispEdges">
+            <rect x="-2" y="-2" [attr.width]="q.taille + 4" [attr.height]="q.taille + 4" fill="#FFFFFF" />
+            <path [attr.d]="q.chemin" fill="#101316" />
+          </svg>
+          <div class="actions-verification">
+            @if (lien(); as adresse) {
+              <a class="btn btn-petit" [href]="adresse" target="_blank" rel="noopener">
+                <app-icone nom="valide" />Ouvrir la vérification
+              </a>
+            }
+            <button type="button" class="btn btn-petit" (click)="copierLien()">
+              <app-icone nom="qr" />{{ copie() ? 'Lien copié' : 'Copier le lien' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </li>
+</ol>
+
+<details class="technique">
+  <summary><app-icone nom="code" />Détails techniques</summary>
+  <p class="discret">Signature</p>
+  <div class="empreinte">{{ signature() }}</div>
+  @if (documentSigne()) {
+    <p class="discret">Document signé</p>
+    <div class="empreinte">{{ documentSigne() }}</div>
+  }
+</details>

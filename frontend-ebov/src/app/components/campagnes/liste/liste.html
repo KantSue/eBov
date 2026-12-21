@@ -1,0 +1,56 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Campagnes</h1>
+  @if (estEleveur) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/campagnes/nouveau">
+        <app-icone nom="plus" />Nouvelle campagne
+      </a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <select [(ngModel)]="statut" name="statut" (ngModelChange)="appliquer()">
+      <option value="">Tous les statuts</option>
+      @for (s of statuts; track s) {
+        <option [value]="s">{{ s | libelle }}</option>
+      }
+    </select>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Campagne</th><th>Production</th><th>Unité</th>
+            <th class="date">Début</th><th class="date">Fin prévue</th>
+            <th class="nombre">Objectif</th><th class="centre">Traites</th><th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of campagnes(); track c.id) {
+            <tr>
+              <td><a class="fort" [routerLink]="['/campagnes', c.id]">{{ c.nom }}</a></td>
+              <td>{{ c.type_production | libelle }}</td>
+              <td class="discret">{{ c.unite_production?.code ?? '—' }}</td>
+              <td class="date">{{ c.date_debut | date: 'dd/MM/yyyy' }}</td>
+              <td class="date">{{ c.date_fin_prevue | date: 'dd/MM/yyyy' }}</td>
+              <td class="nombre">{{ c.objectif_litres !== null ? (c.objectif_litres | litres) : '—' }}</td>
+              <td class="centre">{{ c.productions_count ?? '—' }}</td>
+              <td><app-badge [statut]="c.statut" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vide">Aucune campagne</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

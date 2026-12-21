@@ -1,0 +1,64 @@
+<app-messages [erreur]="erreur()" />
+
+@if (unite(); as u) {
+  <div class="entete">
+    <h1>
+      {{ u.code }}
+      <span class="discret">{{ u.nom }}</span>
+      <app-badge [statut]="u.etat" />
+    </h1>
+    @if (auth.estEleveur) {
+      <div class="actions">
+        <a class="btn btn-primaire" [routerLink]="['/unites-production', u.id, 'modifier']">
+          <app-icone nom="modifier" />Modifier
+        </a>
+        @if (auth.estGerant) {
+          <button type="button" class="btn btn-danger" (click)="supprimer()">
+            <app-icone nom="supprimer" />Supprimer
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="grille-2">
+    <div class="carte">
+      <h2>Fiche</h2>
+      <dl class="details">
+        <dt>Type</dt><dd>{{ u.type | libelle }}</dd>
+        <dt>Localisation</dt><dd>{{ u.localisation ?? '—' }}</dd>
+        <dt>Capacité</dt><dd>{{ u.capacite ?? 'Non définie' }}</dd>
+        <dt>Superficie</dt>
+        <dd>{{ u.superficie_ha !== null ? (u.superficie_ha | nombre) + ' ha' : '—' }}</dd>
+        <dt>Créée le</dt><dd>{{ u.date_creation | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Effectif présent</dt><dd class="fort">{{ bovins().length }}</dd>
+      </dl>
+    </div>
+
+    <div class="carte">
+      <div class="carte-entete">
+        <h2>Animaux présents</h2>
+        <a routerLink="/bovins">Tout le troupeau</a>
+      </div>
+      <div class="table-defilante">
+        <table>
+          <thead>
+            <tr><th>Boucle</th><th>Nom</th><th>Race</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (b of bovins(); track b.id) {
+              <tr>
+                <td><a class="fort" [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a></td>
+                <td>{{ b.nom ?? '—' }}</td>
+                <td>{{ b.race }}</td>
+                <td><app-badge [statut]="b.statut" /></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="vide">Aucun animal dans cette unité</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

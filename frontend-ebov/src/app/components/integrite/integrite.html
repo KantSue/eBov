@@ -1,0 +1,99 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Intégrité</h1>
+  <div class="actions">
+    <button type="button" class="btn btn-petit" (click)="charger()">
+      <app-icone nom="horloge" />Revérifier
+    </button>
+  </div>
+</div>
+
+@if (chargement() && !etat()) {
+  <p class="vide">Vérification des chaînes…</p>
+} @else if (etat(); as e) {
+  <p class="sous-titre">
+    <app-icone nom="horloge" />Vérifié le {{ e.verifie_le | date: 'dd/MM/yyyy à HH:mm:ss' }}
+  </p>
+
+  <div class="message" [class.message-succes]="e.intact" [class.message-erreur]="!e.intact">
+    <app-icone [nom]="e.intact ? 'valide' : 'alerte'" />
+    <span>
+      @if (e.intact) {
+        Les quatre chaînes sont intactes : aucune ligne n'a été modifiée, aucun maillon n'est rompu.
+      } @else {
+        Au moins une chaîne présente un défaut. Une ligne modifiée désigne une donnée retouchée ;
+        un maillon rompu désigne une ligne insérée ou supprimée.
+      }
+    </span>
+  </div>
+
+  <div class="grille deux">
+    <app-kpi icone="chaine" libelle="Lignes contrôlées" couleur="info" [valeur]="lignesControlees()" />
+    <app-kpi icone="bouclier" libelle="Défauts relevés"
+             [couleur]="defauts() > 0 ? 'alerte' : 'ok'" [valeur]="defauts()" />
+  </div>
+
+  <div class="carte">
+    <h2>État des chaînes</h2>
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Chaîne</th><th class="centre">Lignes</th><th>État</th>
+            <th>Lignes modifiées</th><th>Maillons rompus</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of chaines(); track c.nom) {
+            <tr [class.ligne-alerte]="!c.rapport.intacte">
+              <td class="fort">{{ libelleChaine(c.nom) | libelle }}</td>
+              <td class="centre">{{ c.rapport.total }}</td>
+              <td>
+                @if (c.rapport.intacte) {
+                  <span class="badge b-en_lactation">Intacte</span>
+                } @else {
+                  <span class="badge b-morte">Compromise</span>
+                }
+              </td>
+              <td>
+                @if (c.rapport.lignes_modifiees.length === 0) {
+                  <span class="discret">—</span>
+                } @else {
+                  <span class="ecarte">#{{ c.rapport.lignes_modifiees.join(', #') }}</span>
+                }
+              </td>
+              <td>
+                @if (c.rapport.maillons_rompus.length === 0) {
+                  <span class="discret">—</span>
+                } @else {
+                  <span class="ecarte">#{{ c.rapport.maillons_rompus.join(', #') }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<div class="carte formulaire">
+  <h2>Sceller une journée de traite</h2>
+  <p class="aide">
+    La tâche nocturne scelle chaque journée toute seule. Ce formulaire sert aux rattrapages : il est
+    rejouable, la racine du jour est remplacée et non dupliquée.
+  </p>
+  <form (ngSubmit)="sceller()">
+    <div class="form-ligne">
+      <div class="champ">
+        <label for="dateScellement">Journée</label>
+        <input id="dateScellement" name="dateScellement" type="date" [(ngModel)]="dateScellement"
+               required />
+      </div>
+      <button type="submit" class="btn btn-primaire">
+        <app-icone nom="bouclier" />Sceller
+      </button>
+    </div>
+  </form>
+</div>

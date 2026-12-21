@@ -1,0 +1,63 @@
+<div class="entete">
+  <h1>{{ intrantId() ? "Modifier l'intrant" : 'Nouvel intrant' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" [(ngModel)]="intrant.nom" required #nom="ngModel"
+               [class.invalide]="invalide(nom)" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie" [(ngModel)]="intrant.categorie" required
+                #categorie="ngModel">
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(categorie) }}</div>
+      </div>
+      <div class="champ">
+        <label for="unite">Unité de mesure</label>
+        <input id="unite" name="unite" [(ngModel)]="intrant.unite" required #unite="ngModel"
+               placeholder="kg, L, dose…" [class.invalide]="invalide(unite)" />
+        <div class="erreur-champ">{{ message(unite) }}</div>
+      </div>
+      <div class="champ">
+        <label for="seuil_alerte">Seuil d'alerte</label>
+        <input id="seuil_alerte" name="seuil_alerte" type="number" min="0" step="0.01"
+               [(ngModel)]="intrant.seuil_alerte" #seuilAlerte="ngModel" />
+        <div class="aide">En dessous, l'intrant remonte dans les alertes.</div>
+        <div class="erreur-champ">{{ message(seuilAlerte) }}</div>
+      </div>
+      <div class="champ">
+        <label for="delai_attente_lait_jours">Délai d'attente du lait (jours)</label>
+        <input id="delai_attente_lait_jours" name="delai_attente_lait_jours" type="number" min="0"
+               max="180" [(ngModel)]="intrant.delai_attente_lait_jours" #delaiAttente="ngModel" />
+        <div class="aide">Proposé automatiquement lors d'un soin utilisant cet intrant.</div>
+        <div class="erreur-champ">{{ message(delaiAttente) }}</div>
+      </div>
+    </div>
+
+    <p class="aide">
+      La quantité en stock ne se saisit pas ici : elle résulte des mouvements d'entrée, de sortie et
+      d'ajustement.
+    </p>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" [routerLink]="urlAnnulation()">Annuler</a>
+    </div>
+  </form>
+</div>

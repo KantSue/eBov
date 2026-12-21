@@ -1,0 +1,12 @@
+:host { display: block; }
+svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grille-trait { stroke: var(--bordure); stroke-width: 1; stroke-dasharray: 3 4; }
+.axe { fill: var(--doux); font-size: 11px; }
+.axe-y { text-anchor: end; }
+.axe-x { text-anchor: middle; }
+.zone { fill: transparent; }
+.colonne:hover .zone { fill: color-mix(in srgb, var(--vert) 8%, transparent); }
+.legende { display: flex; gap: 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--doux); }
+.legende li { display: flex; align-items: center; gap: 6px; }
+.pastille { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.vide-graphique { color: var(--doux); text-align: center; padding: 40px 0; margin: 0; }

@@ -1,0 +1,25 @@
+.grille-graphiques {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    margin-bottom: 18px;
+}
+.grille-graphiques .carte { margin-bottom: 0; }
+
+@media (max-width: 960px) {
+    .grille-graphiques { grid-template-columns: 1fr; }
+}
+
+.grille-duo {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    margin-bottom: 18px;
+}
+.grille-duo > .carte { margin-bottom: 0; }
+.grille-duo > .carte:only-child { grid-column: 1 / -1; }
+
+@media (max-width: 1150px) {
+    .grille-duo { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,68 @@
+<app-messages [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Unités de production</h1>
+  @if (estEleveur) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/unites-production/nouveau">
+        <app-icone nom="plus" />Nouvelle unité
+      </a>
+    </div>
+  }
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <select [(ngModel)]="type" name="type" (ngModelChange)="appliquer()">
+      <option value="">Tous les types</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t | libelle }}</option>
+      }
+    </select>
+    <select [(ngModel)]="etat" name="etat" (ngModelChange)="appliquer()">
+      <option value="">Tous les états</option>
+      @for (e of etats; track e) {
+        <option [value]="e">{{ e | libelle }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn-fantome" title="Effacer les filtres" (click)="reinitialiser()">
+      <app-icone nom="annuler" />
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th><th>Nom</th><th>Type</th><th>Localisation</th>
+            <th class="centre">Effectif</th><th class="centre">Places</th>
+            <th class="nombre">Superficie</th><th>État</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of unites(); track u.id) {
+            <tr>
+              <td><a class="fort" [routerLink]="['/unites-production', u.id]">{{ u.code }}</a></td>
+              <td>{{ u.nom }}</td>
+              <td>{{ u.type | libelle }}</td>
+              <td class="discret">{{ u.localisation ?? '—' }}</td>
+              <td class="centre">{{ u.effectif ?? '—' }}</td>
+              <td class="centre"
+                  [class.ecarte]="u.places_restantes !== null && u.places_restantes !== undefined && u.places_restantes <= 0">
+                {{ u.places_restantes ?? '—' }}
+              </td>
+              <td class="nombre">{{ u.superficie_ha !== null ? (u.superficie_ha | nombre) + ' ha' : '—' }}</td>
+              <td><app-badge [statut]="u.etat" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vide">Aucune unité de production</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

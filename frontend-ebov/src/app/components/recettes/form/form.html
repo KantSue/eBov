@@ -1,0 +1,94 @@
+<div class="entete">
+  <h1>{{ recetteId() ? 'Modifier le bon' : 'Nouvelle vente' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="client_id">Client</label>
+        <select id="client_id" name="client_id" [(ngModel)]="recette.client_id" required
+                #clientId="ngModel" [class.invalide]="invalide(clientId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (c of clients(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }} · {{ c.type | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(clientId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="type">Nature</label>
+        <select id="type" name="type" [(ngModel)]="recette.type" required #type="ngModel">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(type) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" [(ngModel)]="recette.date" required #date="ngModel"
+               [class.invalide]="invalide(date)" />
+        <div class="erreur-champ">{{ message(date) }}</div>
+      </div>
+      <div class="champ">
+        <label for="campagne_id">Campagne</label>
+        <select id="campagne_id" name="campagne_id" [(ngModel)]="recette.campagne_id"
+                #campagneId="ngModel">
+          <option [ngValue]="null">Aucune</option>
+          @for (c of campagnes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nom }}</option>
+          }
+        </select>
+        <div class="aide">Rattache la recette au résultat de la campagne.</div>
+        <div class="erreur-champ">{{ message(campagneId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="quantite">Quantité</label>
+        <input id="quantite" name="quantite" type="number" min="0" step="0.01"
+               [(ngModel)]="recette.quantite" #quantite="ngModel" />
+        <div class="erreur-champ">{{ message(quantite) }}</div>
+      </div>
+      <div class="champ">
+        <label for="prix_unitaire">Prix unitaire</label>
+        <input id="prix_unitaire" name="prix_unitaire" type="number" min="0" step="1"
+               [(ngModel)]="recette.prix_unitaire" #prixUnitaire="ngModel" />
+        @if (montantCalcule() !== null) {
+          <div class="aide">Montant calculé : {{ montantCalcule() | ar }}</div>
+        }
+        <div class="erreur-champ">{{ message(prixUnitaire) }}</div>
+      </div>
+      <div class="champ">
+        <label for="montant">Montant</label>
+        <input id="montant" name="montant" type="number" min="0" step="1"
+               [(ngModel)]="recette.montant" #montant="ngModel" />
+        <div class="aide">Laissez vide pour le déduire de la quantité et du prix.</div>
+        <div class="erreur-champ">{{ message(montant) }}</div>
+      </div>
+      @if (recette.type === TypeRecette.ANIMAL) {
+        <div class="champ">
+          <label for="bovin_id">Animal vendu</label>
+          <select id="bovin_id" name="bovin_id" [(ngModel)]="recette.bovin_id" #bovinId="ngModel">
+            <option [ngValue]="null">À choisir</option>
+            @for (b of bovins(); track b.id) {
+              <option [ngValue]="b.id">{{ b.numero_boucle }} {{ b.nom ? '· ' + b.nom : '' }}</option>
+            }
+          </select>
+          <div class="erreur-champ">{{ message(bovinId) }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" routerLink="/recettes">Annuler</a>
+    </div>
+  </form>
+</div>

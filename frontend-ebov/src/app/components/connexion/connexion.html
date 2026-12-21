@@ -1,0 +1,76 @@
+<main class="ecran">
+  <div class="marque">
+    <img src="images/logo-ebov.png" alt="" width="34" height="24" />
+    <span>eBov</span>
+  </div>
+
+  <div class="colonne">
+    <header class="accroche">
+      <h1>Chaque litre<br />compte</h1>
+      <p>Connectez-vous et suivez votre élevage.</p>
+    </header>
+
+    <section class="carte" aria-labelledby="titre-connexion">
+      <h2 id="titre-connexion">Connexion à votre compte</h2>
+
+      @if (erreur()) {
+        <div class="message message-erreur" role="alert">
+          <app-icone nom="alerte" /><span>{{ erreur() }}</span>
+        </div>
+      }
+      @if (deconnecte()) {
+        <div class="message message-info" role="status">
+          <app-icone nom="valide" /><span>Vous êtes déconnecté</span>
+        </div>
+      }
+
+      <form (ngSubmit)="connexion()">
+        <label for="email">Adresse email</label>
+        <div class="saisie">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="nom@exploitation.mg"
+                 required autofocus [(ngModel)]="email" />
+        </div>
+
+        <label for="password">Mot de passe</label>
+        <div class="saisie">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+          <input id="password" name="password" [type]="visible() ? 'text' : 'password'" autocomplete="current-password"
+                 placeholder="Votre mot de passe" required [(ngModel)]="motDePasse" />
+          <button type="button" class="oeil" (click)="visible.set(!visible())"
+                  [attr.aria-label]="visible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [attr.aria-pressed]="visible()">
+            @if (visible()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10c2 3 5 4.5 9 4.5S19 13 21 10M6.5 13.2 5 15.5M10 14.4l-.6 2.6M14 14.4l.6 2.6M17.5 13.2l1.5 2.3" /></svg>
+            }
+          </button>
+        </div>
+
+        <button type="submit" class="valider" [disabled]="chargement()">
+          {{ chargement() ? 'Connexion…' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <div class="separateur"><span>ou</span></div>
+
+      <details class="demo" [open]="demoOuvert()" (toggle)="demoOuvert.set($any($event.target).open)">
+        <summary>Utiliser un compte de démonstration</summary>
+        <div class="liste">
+          @for (groupe of comptesDemo; track groupe.exploitation) {
+            <p class="groupe">{{ groupe.exploitation }}</p>
+            <div class="comptes">
+              @for (email of groupe.emails; track email) {
+                <button type="button" (click)="remplir(email)" title="Remplir le formulaire">{{ email }}</button>
+              }
+            </div>
+          }
+          <p class="passe">Mot de passe commun : <strong>{{ motDePasseDemo }}</strong></p>
+        </div>
+      </details>
+
+      <p class="bas">Pas encore d'exploitation ? <a routerLink="/inscription">En créer une</a></p>
+    </section>
+  </div>
+</main>

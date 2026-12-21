@@ -1,0 +1,90 @@
+<app-messages [succes]="succes()" [erreur]="erreur()" />
+
+<div class="entete">
+  <h1>Traites</h1>
+  @if (auth.estTrayeur) {
+    <div class="actions">
+      <a class="btn btn-primaire" routerLink="/productions/nouveau">
+        <app-icone nom="plus" />Saisir une traite
+      </a>
+    </div>
+  }
+</div>
+
+<div class="grille deux">
+  <app-kpi icone="lait" libelle="Collectable à cette date" couleur="ok"
+           [valeur]="volumeDuJour() !== null ? (volumeDuJour() | litres) : '—'" />
+  <app-kpi icone="activite" libelle="Lignes affichées" couleur="info"
+           [valeur]="page()?.meta?.total ?? 0" />
+</div>
+
+<div class="carte">
+  <div class="filtres">
+    <span class="periode">
+      <span class="periode-titre">Journée</span>
+      <input type="date" [(ngModel)]="date" name="date" (ngModelChange)="appliquer()" />
+    </span>
+    <label class="champ-case">
+      <input type="checkbox" [(ngModel)]="seulementCollectable" name="seulementCollectable"
+             (ngModelChange)="appliquer()" />
+      <span>Lait collectable seulement</span>
+    </label>
+  </div>
+
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else {
+    <div class="table-defilante">
+      <table>
+        <thead>
+          <tr>
+            <th class="date">Date</th><th>Moment</th><th>Animal</th>
+            <th class="nombre">Litres</th><th>MG</th><th>Protéine</th>
+            <th>Trayeur</th><th>État</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of productions(); track p.id) {
+            <tr [class.ligne-annulee]="p.annulee">
+              <td class="date">{{ p.date | date: 'dd/MM/yyyy' }}</td>
+              <td><app-badge [statut]="p.moment" /></td>
+              <td>
+                @if (p.bovin; as b) {
+                  <a class="fort" [routerLink]="['/bovins', b.id]">{{ b.numero_boucle }}</a>
+                } @else {
+                  <span class="id">#{{ p.bovin_id }}</span>
+                }
+              </td>
+              <td class="nombre fort">{{ p.litres | litres }}</td>
+              <td>{{ p.taux_matiere_grasse !== null ? p.taux_matiere_grasse + ' %' : '—' }}</td>
+              <td>{{ p.taux_proteine !== null ? p.taux_proteine + ' %' : '—' }}</td>
+              <td class="discret">{{ p.trayeur?.nom ?? '—' }}</td>
+              <td>
+                @if (p.annulee) {
+                  <span class="badge b-annulee">Annulée</span>
+                } @else if (p.lait_ecarte) {
+                  <span class="badge b-tarie" [title]="p.motif_ecart ?? ''">Écarté</span>
+                } @else {
+                  <span class="badge b-en_lactation">Collectable</span>
+                }
+                @if (p.scellee) {
+                  <span class="badge b-gerant" title="Scellée dans une racine de Merkle">Scellée</span>
+                }
+              </td>
+              <td class="actions-ligne">
+                @if (peutAnnuler && !p.annulee) {
+                  <button type="button" class="btn btn-petit btn-danger" (click)="annuler(p)">
+                    <app-icone nom="annuler" />Annuler
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="vide">Aucune traite ce jour</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" (changement)="charger($event)" />
+  }
+</div>

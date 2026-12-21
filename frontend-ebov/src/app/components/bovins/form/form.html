@@ -1,0 +1,105 @@
+<div class="entete">
+  <h1>{{ bovinId() ? 'Modifier le bovin' : 'Nouveau bovin' }}</h1>
+</div>
+
+<div class="carte formulaire">
+  <form #formulaire="ngForm" (ngSubmit)="enregistrer(formulaire)">
+    @if (erreurs.global()) {
+      <div class="message message-erreur">
+        <app-icone nom="alerte" />
+        <div>{{ erreurs.global() }}</div>
+      </div>
+    }
+
+    <div class="champs">
+      <div class="champ">
+        <label for="numero_boucle">Numéro de boucle</label>
+        <input id="numero_boucle" name="numero_boucle" [(ngModel)]="bovin.numero_boucle" required
+               #numeroBoucle="ngModel" [class.invalide]="invalide(numeroBoucle)" />
+        <div class="erreur-champ">{{ message(numeroBoucle) }}</div>
+      </div>
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" [(ngModel)]="bovin.nom" #nom="ngModel" />
+        <div class="erreur-champ">{{ message(nom) }}</div>
+      </div>
+      <div class="champ">
+        <label for="race">Race</label>
+        <input id="race" name="race" [(ngModel)]="bovin.race" required #race="ngModel"
+               [class.invalide]="invalide(race)" />
+        <div class="erreur-champ">{{ message(race) }}</div>
+      </div>
+      <div class="champ">
+        <label for="sexe">Sexe</label>
+        <select id="sexe" name="sexe" [(ngModel)]="bovin.sexe" required #sexe="ngModel">
+          @for (s of sexes; track s) {
+            <option [value]="s">{{ s | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(sexe) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date_naissance">Date de naissance</label>
+        <input id="date_naissance" name="date_naissance" type="date"
+               [(ngModel)]="bovin.date_naissance" required #dateNaissance="ngModel"
+               [class.invalide]="invalide(dateNaissance)" />
+        <div class="erreur-champ">{{ message(dateNaissance) }}</div>
+      </div>
+      <div class="champ">
+        <label for="statut">Statut</label>
+        <select id="statut" name="statut" [(ngModel)]="bovin.statut" required #statut="ngModel">
+          @for (s of statuts; track s) {
+            <option [value]="s">{{ s | libelle }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(statut) }}</div>
+      </div>
+      <div class="champ">
+        <label for="unite_production_id">Unité de production</label>
+        <select id="unite_production_id" name="unite_production_id"
+                [(ngModel)]="bovin.unite_production_id" required #uniteProductionId="ngModel"
+                [class.invalide]="invalide(uniteProductionId)">
+          <option [ngValue]="null">À choisir</option>
+          @for (u of unites(); track u.id) {
+            <option [ngValue]="u.id">{{ u.code }} · {{ u.nom }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(uniteProductionId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="mere_id">Mère</label>
+        <select id="mere_id" name="mere_id" [(ngModel)]="bovin.mere_id" #mereId="ngModel">
+          <option [ngValue]="null">Inconnue</option>
+          @for (m of meres(); track m.id) {
+            <option [ngValue]="m.id">{{ m.numero_boucle }} {{ m.nom ? '· ' + m.nom : '' }}</option>
+          }
+        </select>
+        <div class="erreur-champ">{{ message(mereId) }}</div>
+      </div>
+      <div class="champ">
+        <label for="rang_lactation">Rang de lactation</label>
+        <input id="rang_lactation" name="rang_lactation" type="number" min="0" max="20"
+               [(ngModel)]="bovin.rang_lactation" #rangLactation="ngModel" />
+        <div class="erreur-champ">{{ message(rangLactation) }}</div>
+      </div>
+      <div class="champ">
+        <label for="date_dernier_velage">Dernier vêlage</label>
+        <input id="date_dernier_velage" name="date_dernier_velage" type="date"
+               [(ngModel)]="bovin.date_dernier_velage" #dateDernierVelage="ngModel" />
+        <div class="aide">Sert au calcul des jours de lactation.</div>
+        <div class="erreur-champ">{{ message(dateDernierVelage) }}</div>
+      </div>
+      <div class="champ">
+        <label for="prix_acquisition">Prix d'acquisition</label>
+        <input id="prix_acquisition" name="prix_acquisition" type="number" min="0" step="1000"
+               [(ngModel)]="bovin.prix_acquisition" #prixAcquisition="ngModel" />
+        <div class="erreur-champ">{{ message(prixAcquisition) }}</div>
+      </div>
+    </div>
+
+    <div class="boutons">
+      <button type="submit" class="btn-primaire" [disabled]="enregistrement()">Enregistrer</button>
+      <a class="btn" [routerLink]="urlAnnulation()">Annuler</a>
+    </div>
+  </form>
+</div>
